@@ -928,3 +928,13 @@ headless beside his running instance (the test one is told apart by
 14090000 and the badge, 40 m → 7090000, 20 m → 14090000, Normal → 14074000.
 He will try contest mode itself at the contest ("závodní režim otestujeme
 stejně až při závodech").
+Installed and restarted with his "muzes" (2026-12-01 22:52 CET): ~/.local holds
+b7acd2f, the live instance runs it.  **Restarting the live instance now**
+(/tmp/ftx-live and its restart.sh are gone since a reboot; he starts FTX from
+the launcher): `gapplication action cz.ok1br.ftx_for_linux quit`, wait for the
+PID to go, then let the compositor spawn it —
+`hyprctl dispatch 'hl.dsp.exec_cmd("/home/rfa/.local/bin/ftx-for-linux")'`.
+His Hyprland (0.57) takes Lua in `dispatch`; the classic `dispatch exec …` is a
+syntax error there.  Started that way the process belongs to Hyprland, not to
+the session that asked, and the window opens on the active workspace — in
+another tile than before, he moves it himself.
