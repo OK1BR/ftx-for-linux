@@ -898,7 +898,19 @@ scripts either — unique file names instead.
 State: commits pushed; f1b923c installed to ~/.local on 2026-12-01 with
 Richard's "muzes" (the binary equals the build by sha256; neither FTX nor
 sdr-for-linux was running, so nothing was restarted).  Next: his try on the
-air before the contest; #9 is closed with a comment and his "ano" after that.  Open: #5, #6, #7 (his test on the air still owed),
+air before the contest; #9 is closed with a comment and his "ano" after that.
+**The grid in his FTX config was wrong until that evening**: `grid=JO70` was the
+assumption of 2026-10-11 and nobody had checked it; log-for-linux has
+`locator=JO60TD` and issue #9 writes JO60.  With his "muzes" the config now
+says `grid=JO60TD` (backup `config.ini.bak-2026-12-01` beside it; FTX was not
+running — a running instance rewrites the file when it closes).  Checked with
+the real message code: "CQ OK1BR JO60", "CQ FTC OK1BR JO60", Tx1 "… OK1BR
+JO60".  It matters twice in the contest: FTX transmits the grid as the
+exchange, and log-for-linux (b294447, its FT Challenge preset, issue
+log-for-linux#40) takes the sent exchange from the `my_grid` of our QSO Logged
+packet.  The CQs and PSK Reporter reports of November went out with JO70.
+Still not run together: FTX and log-for-linux in contest mode (each side was
+checked against a stand-in of the other).  Open: #5, #6, #7 (his test on the air still owed),
 #8, #9.  Seen and left alone: toggling contest mode off is the quick way to the
 everyday frequency of the band, and it also returns to the plain CQ — if he
 wants CQ FTC on 14.074 or a one-click hop inside contest mode, that is a
