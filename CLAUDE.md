@@ -836,9 +836,10 @@ the everyday frequency) / 21.080 / 28.080, the dial at the bottom; "CQ FTC" is
 the sponsor's example; always call with Tx1 (FAQ); rule 7.18 "a third QSL
 (e.g., 73) is not necessary"; rule 7.13 the operator acts for each QSO; any
 station anywhere on the five bands counts, the everyday frequencies too.
-Built: `[state] contest`, switched by the **Contest** toggle in the header (left
-of the band switcher); while on, a `CONTEST · FTC` badge drawn by the program
-stands beside the dial.  `ftx_msg_gen_std` takes a CQ tag (`[contest] tag`, one
+Built: `[state] contest`, switched by the **Normal / Contest** drop-down in the
+header (left of the band switcher; first a text toggle, see the end of this
+entry); while on, a `CONTEST · FTC` badge drawn by the program stands beside
+the dial.  `ftx_msg_gen_std` takes a CQ tag (`[contest] tag`, one
 to four letters, default FTC, empty = a plain CQ; standard callsigns only, the
 plain CQ when the tagged one does not pack); `process_message` starts a QSO with
 Tx1 whatever `skip_tx1` says; `working_hz` returns `[contest] ft8_<band>` /
@@ -915,3 +916,15 @@ checked against a stand-in of the other).  Open: #5, #6, #7 (his test on the air
 everyday frequency of the band, and it also returns to the plain CQ — if he
 wants CQ FTC on 14.074 or a one-click hop inside contest mode, that is a
 follow-up to ask him about, not built.
+Tuned the same evening from Richard's first look at the installed build ("to
+tlačítko … moc mi na tu lištu nezapadne … možná bych udělal stejný přepínač,
+jako je ft8/4"): the text toggle became a GtkDropDown "Normal" / "Contest"
+like the mode's, so the header reads `Normal ▾  20 m ▾  FT8 ▾`; and `main.c`
+clears the window's initial focus (`gtk_window_set_focus(win, NULL)` after
+present) — GTK gives it to the first control, now that drop-down, and his
+theme frames a focused drop-down, which made it stand out again.  Verified
+headless beside his running instance (the test one is told apart by
+`BROADWAY_DISPLAY` in /proc/PID/environ): no frame at start, Contest → vfo
+14090000 and the badge, 40 m → 7090000, 20 m → 14090000, Normal → 14074000.
+He will try contest mode itself at the contest ("závodní režim otestujeme
+stejně až při závodech").
