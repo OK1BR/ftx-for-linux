@@ -262,8 +262,8 @@ AdwDialog *ftx_preferences_new(FtxSettings *s, FtxPrefsChanged changed, gpointer
   spin(c, g, "CQ calls", "CQs sent without an answer", 0, 99, 1, 0, &s->max_cq, NULL);
   spin(c, g, "Calls to a station", "the same step of a QSO sent again and again: the first call, a report, RRR", 0, 99, 1, 0, &s->max_repeats, NULL);
   spin(c, g, "Watchdog, minutes", "the same message for this long, a CQ or not", 0, 60, 1, 0, &s->watchdog_min, NULL);
-  g = group(p, "Contest", "For contests worked with the standard messages — grid and report, as in the FT Challenge.  The Contest button in the header "
-                          "switches the mode: the CQ carries the tag, a QSO always starts with the grid (Tx1), and the band switcher goes to the "
+  g = group(p, "Contest", "For contests worked with the standard messages — grid and report, as in the FT Challenge.  The Normal / Contest switch in the header "
+                          "selects it: the CQ carries the tag, a QSO always starts with the grid (Tx1), and the band switcher goes to the "
                           "contest frequencies (Frequencies page).");
   tag_entry(c, g, "CQ tag — up to four letters, empty = a plain CQ", s->contest_tag, sizeof s->contest_tag);
   sw(c, g, "No 73 after RR73", "his RR73 completes the QSO: it is logged and TX switches off without our 73 (FT Challenge rule 7.18: a third QSL is not necessary); "

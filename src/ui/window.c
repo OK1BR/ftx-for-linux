@@ -53,7 +53,7 @@ struct _FtxWindow {
   gint64          dial_changed_us;   /* when the dial last moved (real time)        */
 
   GtkWidget *toasts, *dial, *modelab, *title, *band_dd, *mode_dd, *monitor_btn, *paned, *lists, *line;
-  GtkWidget *contest_btn, *contest_badge;   /* the contest switch and its sign beside the dial */
+  GtkWidget *contest_dd, *contest_badge;    /* the Normal / Contest switch and its sign beside the dial */
   FtxWaterfall  *wf;
   FtxDecodeList *band, *rxl;
   FtxQsoPanel   *qso;
@@ -502,12 +502,12 @@ static void on_band(GObject *dd, GParamSpec *ps, gpointer user)
  * band switcher uses the contest frequencies, and — a setting — the partner's
  * RR73 completes the QSO without our 73. */
 
-/* The button and the sign beside the dial follow [state] contest and the tag. */
+/* The drop-down and the sign beside the dial follow [state] contest and the tag. */
 static void sync_contest(FtxWindow *win)
 {
   const gboolean on = win->s->contest != FALSE;
-  if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(win->contest_btn)) != on)
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(win->contest_btn), on);
+  if (gtk_drop_down_get_selected(GTK_DROP_DOWN(win->contest_dd)) != (on ? 1u : 0u))
+    gtk_drop_down_set_selected(GTK_DROP_DOWN(win->contest_dd), on ? 1 : 0);
   char t[32];
   if (ftx_msg_cq_tag_ok(win->s->contest_tag)) snprintf(t, sizeof t, "CONTEST · %s", win->s->contest_tag);
   else snprintf(t, sizeof t, "CONTEST");
@@ -515,11 +515,12 @@ static void sync_contest(FtxWindow *win)
   gtk_widget_set_visible(win->contest_badge, on);
 }
 
-static void on_contest(GtkToggleButton *b, gpointer user)
+static void on_contest(GObject *dd, GParamSpec *ps, gpointer user)
 {
+  (void)ps;
   FtxWindow *win = user;
-  const gboolean on = gtk_toggle_button_get_active(b);
-  if (on == (win->s->contest != FALSE)) return;        /* following the setting, not a click */
+  const gboolean on = gtk_drop_down_get_selected(GTK_DROP_DOWN(dd)) == 1;
+  if (on == (win->s->contest != FALSE)) return;        /* following the setting, not a choice */
   win->s->contest = on;
   sync_contest(win);
   gen_messages(win);
@@ -1811,8 +1812,7 @@ GtkWidget *ftx_window_new(AdwApplication *app, FtxSettings *s)
   gtk_widget_add_css_class(win->modelab, "band");
   gtk_box_append(GTK_BOX(dialbox), win->dial);
   gtk_box_append(GTK_BOX(dialbox), win->modelab);
-  /* contest mode shows here, drawn by the program like the TX badge (a
-   * theme may recolour the toggle button beyond recognition) */
+  /* contest mode shows here too, drawn by the program like the TX badge */
   win->contest_badge = gtk_label_new("CONTEST");
   gtk_widget_add_css_class(win->contest_badge, "badge");
   gtk_widget_add_css_class(win->contest_badge, "contest");
@@ -1857,12 +1857,15 @@ GtkWidget *ftx_window_new(AdwApplication *app, FtxSettings *s)
   gtk_widget_set_sensitive(win->band_dd, FALSE);
   g_signal_connect(win->band_dd, "notify::selected", G_CALLBACK(on_band), win);
   adw_header_bar_pack_end(ADW_HEADER_BAR(hdr), win->band_dd);
-  win->contest_btn = gtk_toggle_button_new_with_label("Contest");
-  gtk_widget_set_tooltip_text(win->contest_btn, "Contest mode (standard messages, e.g. the FT Challenge): CQ with the contest tag, every QSO starts with the grid, "
-                                                "the band switcher goes to the contest frequencies — Preferences › Station › Contest");
-  gtk_widget_set_valign(win->contest_btn, GTK_ALIGN_CENTER);
-  g_signal_connect(win->contest_btn, "toggled", G_CALLBACK(on_contest), win);
-  adw_header_bar_pack_end(ADW_HEADER_BAR(hdr), win->contest_btn);
+  /* a drop-down like the mode's, not a button of its own kind (Richard
+   * 2026-12-01: "moc mi na tu lištu nezapadne … stejný přepínač, jako je ft8/4") */
+  win->contest_dd = gtk_drop_down_new_from_strings((const char *[]){ "Normal", "Contest", NULL });
+  gtk_drop_down_set_selected(GTK_DROP_DOWN(win->contest_dd), s->contest ? 1 : 0);
+  gtk_widget_set_tooltip_text(win->contest_dd, "Operating: Normal, or Contest (standard messages, e.g. the FT Challenge) — CQ with the contest tag, every QSO starts "
+                                               "with the grid, the band switcher goes to the contest frequencies; Preferences › Station › Contest");
+  gtk_widget_set_valign(win->contest_dd, GTK_ALIGN_CENTER);
+  g_signal_connect(win->contest_dd, "notify::selected", G_CALLBACK(on_contest), win);
+  adw_header_bar_pack_end(ADW_HEADER_BAR(hdr), win->contest_dd);
 
   /* waterfall over the lower panes */
   win->wf = FTX_WATERFALL(ftx_waterfall_new());

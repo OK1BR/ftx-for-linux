@@ -42,6 +42,10 @@ static void activate(GtkApplication *app, gpointer user)
   g_object_unref(over);
   GtkWidget *win = ftx_window_new(ADW_APPLICATION(app), &settings);
   gtk_window_present(GTK_WINDOW(win));
+  /* GTK hands the keyboard focus to the first control of a new window, here a
+   * drop-down of the header, and a theme then frames it as if it were
+   * pressed; nothing needs the focus until the operator tabs or clicks */
+  gtk_window_set_focus(GTK_WINDOW(win), NULL);
 }
 
 int main(int argc, char **argv)
