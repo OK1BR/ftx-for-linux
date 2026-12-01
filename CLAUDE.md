@@ -895,10 +895,10 @@ start keeps the debugging port and every CDP call then hangs on its dead page �
 kill by PID before starting another.  Tab key events reach GTK under Broadway
 (they scroll a preferences page), typed letters do not.  No `rm` in helper
 scripts either — unique file names instead.
-State: commits pushed; ~/.local still holds 0852b1b and neither FTX nor
-sdr-for-linux was running on 2026-12-01 — the install waits for Richard's
-"ano", then his try on the air before the contest; #9 is closed with a comment
-and his "ano" after that.  Open: #5, #6, #7 (his test on the air still owed),
+State: commits pushed; f1b923c installed to ~/.local on 2026-12-01 with
+Richard's "muzes" (the binary equals the build by sha256; neither FTX nor
+sdr-for-linux was running, so nothing was restarted).  Next: his try on the
+air before the contest; #9 is closed with a comment and his "ano" after that.  Open: #5, #6, #7 (his test on the air still owed),
 #8, #9.  Seen and left alone: toggling contest mode off is the quick way to the
 everyday frequency of the band, and it also returns to the plain CQ — if he
 wants CQ FTC on 14.074 or a one-click hop inside contest mode, that is a
