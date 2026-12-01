@@ -938,3 +938,14 @@ His Hyprland (0.57) takes Lua in `dispatch`; the classic `dispatch exec …` is 
 syntax error there.  Started that way the process belongs to Hyprland, not to
 the session that asked, and the window opens on the active workspace — in
 another tile than before, he moves it himself.
+Asked that evening whether "No 73 after RR73" touches everyday operating: no —
+checked with a whole QSO in Normal mode with the option on (Tx1, R-22, his
+RR73, then our "HA0DU K1JT 73", logged after it).  Headless note: ending a
+test instance that ran under `dbus-run-session` leaves a coredump of
+`xdg-desktop-portal-hyprland` in his journal each time (three that evening;
+by the timing it is the portal the private bus started) — his session's own
+portal keeps running.
+**End of 2026-12-01** (Richard: "ok, prozatím vše, díky").  ~/.local holds
+b7acd2f; he closed FTX himself at 22:54.  He tries contest mode at the
+contest (5–6 December); #9 is closed after that with a comment and his "ano".
+Open: #5, #6, #7 (his test on the air still owed), #8, #9.
