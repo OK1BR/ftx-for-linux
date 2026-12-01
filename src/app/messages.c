@@ -70,9 +70,18 @@ static gboolean msgtype(ftx_pack77_ctx *pc, const char *text, char out[38])
   return std;
 }
 
+gboolean ftx_msg_cq_tag_ok(const char *tag)
+{
+  if (!tag || !tag[0]) return FALSE;
+  gsize n = 0;
+  for (const char *p = tag; *p; p++, n++)
+    if (*p < 'A' || *p > 'Z') return FALSE;
+  return n <= 4;
+}
+
 /* MainWindow::genStdMsgs for FT8/FT4 (is77BitMode, SpecOp::NONE) */
 void ftx_msg_gen_std(FtxStdMsgs *m, ftx_pack77_ctx *pc, const char *mycall, const char *mygrid,
-                     const char *hiscall, int report, gboolean rr73)
+                     const char *hiscall, int report, gboolean rr73, const char *cq_tag)
 {
   memset(m, 0, sizeof *m);
   char my[16], his[16], mybase[16], hisbase[16], grid4[8];
@@ -88,12 +97,20 @@ void ftx_msg_gen_std(FtxStdMsgs *m, ftx_pack77_ctx *pc, const char *mycall, cons
   ftx_pack77_set_dxcall(pc, his);
   ftx_pack77_set_dxbase(pc, hisbase);
 
-  /* genCQMsg */
+  /* genCQMsg; with a contest tag "CQ FTC K1ABC FN42" (its m_cqStr branch:
+   * "CQ " + m_cqStr + " " + call + " " + grid, standard callsigns only) */
   if (my[0] && grid4[0]) {
     char t[64];
-    if (ftx_msg_std_call(my)) snprintf(t, sizeof t, "CQ %s %s", my, grid4);
-    else snprintf(t, sizeof t, "CQ %s", my);
-    m->valid[5] = msgtype(pc, t, m->tx[5]);
+    gboolean tagged = FALSE;
+    if (ftx_msg_std_call(my) && ftx_msg_cq_tag_ok(cq_tag)) {
+      snprintf(t, sizeof t, "CQ %s %s %s", cq_tag, my, grid4);
+      tagged = m->valid[5] = msgtype(pc, t, m->tx[5]);     /* a tagged CQ that would go out as free text is no CQ */
+    }
+    if (!tagged) {
+      if (ftx_msg_std_call(my)) snprintf(t, sizeof t, "CQ %s %s", my, grid4);
+      else snprintf(t, sizeof t, "CQ %s", my);
+      m->valid[5] = msgtype(pc, t, m->tx[5]);
+    }
   }
   if (!his[0]) return;
 

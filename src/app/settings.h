@@ -32,6 +32,13 @@ typedef struct {
   /* [frequencies] — dial frequency per band and mode, Hz (0 = none); the
    * band switcher tunes the radio here over TCI.  WSJT-X defaults. */
   int      freq_ft8[FTX_NBANDS], freq_ft4[FTX_NBANDS];
+  /* [contest] — contest mode, for contests worked with the standard messages
+   * (grid and report: the FT Challenge).  While [state] contest is on the CQ
+   * carries the tag, a QSO always starts with Tx1 and the band switcher uses
+   * these dial frequencies (0 = the everyday one of [frequencies]). */
+  char     contest_tag[8];  /* "FTC" → "CQ FTC OK1BR JO70"; up to four letters, empty = a plain CQ */
+  gboolean contest_no73;    /* his RR73 completes the QSO: logged then, no 73 from us */
+  int      contest_ft8[FTX_NBANDS], contest_ft4[FTX_NBANDS];
   /* [decoder] */
   int      depth;           /* 1..3                                         */
   gboolean ap;              /* a-priori decoding (incl. a7/a8)              */
@@ -64,6 +71,7 @@ typedef struct {
   int      rx_hz, tx_hz;
   gboolean hold_tx, tx_eq_rx, auto_seq;
   gboolean tx_first;        /* we transmit in the even period (m_txFirst)   */
+  gboolean contest;         /* contest mode is on                           */
   int      report;          /* default report to send                       */
   /* [window] */
   int      win_w, win_h;

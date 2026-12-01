@@ -7,6 +7,7 @@
 
 #include "waterfall.h"
 #include "app/bands.h"
+#include "app/messages.h"
 
 typedef struct {
   FtxSettings    *s;
@@ -155,6 +156,36 @@ static void combo(Ctx *c, GtkWidget *g, const char *title, const char *sub, cons
   adw_preferences_group_add(ADW_PREFERENCES_GROUP(g), r);
 }
 
+/* The contest CQ tag: one to four letters, upper case as it is transmitted
+ * ("ftc" is taken as "FTC"); empty = a plain CQ.  Anything else is not stored. */
+static void on_tag_entry(GtkEditable *e, gpointer user)
+{
+  Ctx *c = user;
+  char *f = g_object_get_data(G_OBJECT(e), "field");
+  gsize n = (gsize)GPOINTER_TO_SIZE(g_object_get_data(G_OBJECT(e), "field-size"));
+  char *t = g_ascii_strup(gtk_editable_get_text(e), -1);
+  g_strstrip(t);
+  if (!t[0] || ftx_msg_cq_tag_ok(t)) {
+    g_strlcpy(f, t, n);
+    gtk_widget_remove_css_class(GTK_WIDGET(e), "error");
+    notify(c);
+  } else {
+    gtk_widget_add_css_class(GTK_WIDGET(e), "error");
+  }
+  g_free(t);
+}
+
+static void tag_entry(Ctx *c, GtkWidget *g, const char *title, char *field, gsize size)
+{
+  GtkWidget *r = adw_entry_row_new();
+  adw_preferences_row_set_title(ADW_PREFERENCES_ROW(r), title);
+  gtk_editable_set_text(GTK_EDITABLE(r), field);
+  g_object_set_data(G_OBJECT(r), "field", field);
+  g_object_set_data(G_OBJECT(r), "field-size", GSIZE_TO_POINTER(size));
+  g_signal_connect(r, "changed", G_CALLBACK(on_tag_entry), c);
+  adw_preferences_group_add(ADW_PREFERENCES_GROUP(g), r);
+}
+
 /* A working frequency in MHz ("14.074", "7.0475"); empty = no frequency on
  * that band.  A comma is taken as the decimal mark too.  Stored in Hz. */
 static void on_freq_entry(GtkEditable *e, gpointer user)
@@ -224,13 +255,19 @@ AdwDialog *ftx_preferences_new(FtxSettings *s, FtxPrefsChanged changed, gpointer
   entry(c, g, "Callsign", s->call, sizeof s->call);
   entry(c, g, "Grid locator", s->grid, sizeof s->grid);
   g = group(p, "Messages", NULL);
-  sw(c, g, "Skip Tx1", "start a QSO with the report (Tx2) instead of the grid (Tx1)", &s->skip_tx1);
+  sw(c, g, "Skip Tx1", "start a QSO with the report (Tx2) instead of the grid (Tx1); contest mode always starts with the grid", &s->skip_tx1);
   sw(c, g, "RR73 instead of RRR", "Tx4 ends the QSO with RR73", &s->rr73);
   sw(c, g, "Double-click enables TX", "a double-click on a decode selects the station and starts calling in our next period; off = it only selects", &s->dclick_tx);
   g = group(p, "When nobody answers", "TX switches itself off and the console says why.  0 = no limit.");
   spin(c, g, "CQ calls", "CQs sent without an answer", 0, 99, 1, 0, &s->max_cq, NULL);
   spin(c, g, "Calls to a station", "the same step of a QSO sent again and again: the first call, a report, RRR", 0, 99, 1, 0, &s->max_repeats, NULL);
   spin(c, g, "Watchdog, minutes", "the same message for this long, a CQ or not", 0, 60, 1, 0, &s->watchdog_min, NULL);
+  g = group(p, "Contest", "For contests worked with the standard messages — grid and report, as in the FT Challenge.  The Contest button in the header "
+                          "switches the mode: the CQ carries the tag, a QSO always starts with the grid (Tx1), and the band switcher goes to the "
+                          "contest frequencies (Frequencies page).");
+  tag_entry(c, g, "CQ tag — up to four letters, empty = a plain CQ", s->contest_tag, sizeof s->contest_tag);
+  sw(c, g, "No 73 after RR73", "his RR73 completes the QSO: it is logged and TX switches off without our 73 (FT Challenge rule 7.18: a third QSL is not necessary); "
+                               "after RRR the 73 still goes out", &s->contest_no73);
 
   p = page(pd, "Radio", "radio", "network-wireless-symbolic");
   g = group(p, "TCI server", "sdr-for-linux or icom-for-linux.  Empty = the radio on this machine: its Unix socket first, then ws://127.0.0.1:40001.  "
@@ -246,6 +283,11 @@ AdwDialog *ftx_preferences_new(FtxSettings *s, FtxPrefsChanged changed, gpointer
   for (int b = 0; b < FTX_NBANDS; b++) freq_entry(c, g, ftx_bands[b].name, &s->freq_ft8[b]);
   g = group(p, "FT4", NULL);
   for (int b = 0; b < FTX_NBANDS; b++) freq_entry(c, g, ftx_bands[b].name, &s->freq_ft4[b]);
+  g = group(p, "Contest FT8", "Where the band switcher goes while contest mode is on.  The defaults are the bottom of the FT Challenge's recommended sub-bands "
+                              "(80, 40, 20, 15 and 10 m).  Empty = the everyday frequency above.");
+  for (int b = 0; b < FTX_NBANDS; b++) freq_entry(c, g, ftx_bands[b].name, &s->contest_ft8[b]);
+  g = group(p, "Contest FT4", "14.083 on 20 m, as the sponsor advises: 14.080 is the everyday FT4 frequency.");
+  for (int b = 0; b < FTX_NBANDS; b++) freq_entry(c, g, ftx_bands[b].name, &s->contest_ft4[b]);
 
   p = page(pd, "Decoder", "decoder", "system-run-symbolic");
   g = group(p, "Decoding", "The WSJT-X 3.0.2 algorithms, ported.  Depth 3 is what jt9 -d 3 does.");

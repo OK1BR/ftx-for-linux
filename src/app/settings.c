@@ -26,6 +26,11 @@ static const struct key {
   KF(0, "160m"), KF(1, "80m"), KF(2, "60m"), KF(3, "40m"), KF(4, "30m"), KF(5, "20m"),
   KF(6, "17m"), KF(7, "15m"), KF(8, "12m"), KF(9, "10m"), KF(10, "6m"),
 #undef KF
+  K("contest", "tag", T_STR, contest_tag), K("contest", "no_73", T_BOOL, contest_no73),
+#define KC(i, n) K("contest", "ft8_" n, T_INT, contest_ft8[i]), K("contest", "ft4_" n, T_INT, contest_ft4[i])
+  KC(0, "160m"), KC(1, "80m"), KC(2, "60m"), KC(3, "40m"), KC(4, "30m"), KC(5, "20m"),
+  KC(6, "17m"), KC(7, "15m"), KC(8, "12m"), KC(9, "10m"), KC(10, "6m"),
+#undef KC
   K("decoder", "depth", T_INT, depth), K("decoder", "ap", T_BOOL, ap),
   K("decoder", "nfa", T_INT, nfa), K("decoder", "nfb", T_INT, nfb),
   K("decoder", "clock_warn_dt", T_DOUBLE, clock_warn_dt), K("decoder", "show_dt_health", T_BOOL, show_dt_health),
@@ -44,14 +49,14 @@ static const struct key {
   K("logging", "psk_tcp", T_BOOL, psk_tcp),
   K("state", "ft4", T_BOOL, ft4), K("state", "rx_hz", T_INT, rx_hz), K("state", "tx_hz", T_INT, tx_hz),
   K("state", "hold_tx", T_BOOL, hold_tx), K("state", "tx_eq_rx", T_BOOL, tx_eq_rx),
-  K("state", "tx_first", T_BOOL, tx_first),
+  K("state", "tx_first", T_BOOL, tx_first), K("state", "contest", T_BOOL, contest),
   K("state", "auto_seq", T_BOOL, auto_seq), K("state", "report", T_INT, report),
   K("window", "width", T_INT, win_w), K("window", "height", T_INT, win_h),
   K("window", "maximized", T_BOOL, win_max), K("window", "paned", T_INT, paned_pos),
   K("window", "lists", T_INT, lists_pos),
 #undef K
 };
-G_STATIC_ASSERT(FTX_NBANDS == 11);   /* the KF lines above name every band */
+G_STATIC_ASSERT(FTX_NBANDS == 11);   /* the KF and KC lines above name every band */
 
 void ftx_settings_defaults(FtxSettings *s)
 {
@@ -61,6 +66,8 @@ void ftx_settings_defaults(FtxSettings *s)
   s->tci_server[0] = '\0'; s->connect_at_start = TRUE;
   s->tx_level_pct = 90; s->check_mode = TRUE;
   for (int b = 0; b < FTX_NBANDS; b++) { s->freq_ft8[b] = (int)ftx_bands[b].ft8_hz; s->freq_ft4[b] = (int)ftx_bands[b].ft4_hz; }
+  g_strlcpy(s->contest_tag, "FTC", sizeof s->contest_tag); s->contest_no73 = TRUE; s->contest = FALSE;
+  for (int b = 0; b < FTX_NBANDS; b++) { s->contest_ft8[b] = (int)ftx_bands[b].contest_ft8_hz; s->contest_ft4[b] = (int)ftx_bands[b].contest_ft4_hz; }
   s->depth = 3; s->ap = TRUE; s->nfa = 200; s->nfb = 4000; s->clock_warn_dt = 0.5; s->show_dt_health = TRUE;
   s->palette = 0; s->rows_per_s = 8; s->wf_labels = TRUE; s->filter_op = 60;
   s->hl_cq = TRUE; s->dim_b4 = TRUE; s->tag_dxcc = TRUE; s->country = 1; s->keep_periods = 20; s->newest_first = FALSE; s->follow_new = TRUE;

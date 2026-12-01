@@ -32,10 +32,17 @@ void     ftx_msg_base_call(const char *call, char *base, gsize n);  /* Radio::ba
 gboolean ftx_msg_is_callsign(const char *s);                       /* Radio::is_callsign     */
 gboolean ftx_msg_is_grid(const char *s);                           /* grid_regexp (4/6 chars, not RR73) */
 
+/* A CQ tag as the 77-bit standard message carries it: one to four letters
+ * ("CQ FTC K1ABC FN42"; packjt77's "CQ nnn" with digits is not offered). */
+gboolean ftx_msg_cq_tag_ok(const char *tag);
+
 /* genStdMsgs(report) + genCQMsg.  pc is the caller's pack77 state (its
- * mycall/dxcall are set here). */
+ * mycall/dxcall are set here).  cq_tag (NULL or "" = none) makes Tx6 the
+ * contest CQ "CQ <tag> MYCALL GRID", as genCQMsg does with m_cqStr: only
+ * for a standard callsign, and only when the tag is one ftx_msg_cq_tag_ok
+ * accepts and the message packs — otherwise the plain CQ. */
 void ftx_msg_gen_std(FtxStdMsgs *m, ftx_pack77_ctx *pc, const char *mycall, const char *mygrid,
-                     const char *hiscall, int report, gboolean rr73);
+                     const char *hiscall, int report, gboolean rr73, const char *cq_tag);
 
 /* stdmsg: TRUE when the text packs as something other than free text. */
 gboolean ftx_msg_is_standard(ftx_pack77_ctx *pc, const char *msg);

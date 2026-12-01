@@ -15,7 +15,8 @@ TCI only.
 > and Rx frequency lists, a QSO panel with the WSJT-X auto-sequencer, and
 > transmitting over TCI (the FT8/FT4 waveform exactly as WSJT-X sends it,
 > streamed as TX audio with WSJT-X's timing; Tune tone), a band switcher
-> that tunes the radio to the working frequency in DIGU, logging to
+> that tunes the radio to the working frequency in DIGU, a contest mode for
+> contests worked with the standard messages (the FT Challenge), logging to
 > log-for-linux over the WSJT-X UDP protocol (the QSO goes out as QSO Logged
 > + ADIF when our 73 has been sent), and optional spotting to
 > [PSK Reporter](https://pskreporter.info) as WSJT-X does it. First QSO with
@@ -57,7 +58,8 @@ Country Files (`data/cty.dat`, MIT, see `data/cty.dat.LICENSE`).
   waveform paced in real time, Tune), the standard messages and
   decoded-text helpers ported from WSJT-X's `mainwindow.cpp`/`decodedtext.cpp`,
   settings (`~/.config/ftx-for-linux/config.ini`), the band table with the
-  WSJT-X default working frequencies (`bands.c`), and the WSJT-X UDP client
+  WSJT-X default working frequencies and the FT Challenge's contest
+  frequencies (`bands.c`), and the WSJT-X UDP client
   (`wsjtx_udp.c`: Heartbeat, Status, Decode, Clear, QSO Logged, Logged ADIF,
   Close; Highlight Callsign and Halt Tx back) that log-for-linux listens to,
   and the PSK Reporter client (`pskreporter.c`: WSJT-X's IPFIX reception
@@ -67,7 +69,13 @@ Country Files (`data/cty.dat`, MIT, see `data/cty.dat.LICENSE`).
   TCI to the mode's working frequency — WSJT-X's defaults, editable in
   Preferences › Frequencies — and puts it into DIGU; FT8 ↔ FT4 moves to the
   other mode's frequency on the band; a band or mode change clears the decode
-  panes and the waterfall), the waterfall (callsigns on the traces,
+  panes and the waterfall), the Contest switch (for contests worked with the
+  standard messages — grid and report, as in the International FT Challenge:
+  the CQ carries a tag, `CQ FTC K1ABC FN42`; every QSO starts with the grid,
+  whatever "Skip Tx1" says; the band switcher goes to the contest
+  frequencies; the partner's RR73 completes and logs the QSO without a 73 —
+  tag, frequencies and the 73 rule are in Preferences; the logger does the
+  contest log), the waterfall (callsigns on the traces,
   period tags, Rx/Tx brackets; click = Rx, right click = Tx), the two decode
   panes as in WSJT-X, the QSO panel (partner, the transmission card, Tx1–Tx6,
   auto-sequencer), the status bar (UTC, period, clock health from the mean

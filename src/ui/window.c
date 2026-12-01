@@ -53,6 +53,7 @@ struct _FtxWindow {
   gint64          dial_changed_us;   /* when the dial last moved (real time)        */
 
   GtkWidget *toasts, *dial, *modelab, *title, *band_dd, *mode_dd, *monitor_btn, *paned, *lists, *line;
+  GtkWidget *contest_btn, *contest_badge;   /* the contest switch and its sign beside the dial */
   FtxWaterfall  *wf;
   FtxDecodeList *band, *rxl;
   FtxQsoPanel   *qso;
@@ -404,10 +405,15 @@ static void psk_post(FtxWindow *win, const FtxRxDecode *d)
 /* ---- band switcher: tuning the radio over TCI ------------------------------ */
 
 /* The working frequency of the current mode on a band (Preferences ›
- * Frequencies; WSJT-X defaults), 0 = none. */
+ * Frequencies; WSJT-X defaults), 0 = none.  In contest mode the band's
+ * contest frequency, where one is set. */
 static long working_hz(FtxWindow *win, int band)
 {
   if (band < 0 || band >= FTX_NBANDS) return 0;
+  if (win->s->contest) {
+    int hz = win->s->ft4 ? win->s->contest_ft4[band] : win->s->contest_ft8[band];
+    if (hz > 0) return hz;
+  }
   return win->s->ft4 ? win->s->freq_ft4[band] : win->s->freq_ft8[band];
 }
 
@@ -486,6 +492,58 @@ static void on_band(GObject *dd, GParamSpec *ps, gpointer user)
     return;
   }
   tune_radio(win, hz);
+}
+
+/* ---- contest mode ------------------------------------------------------------
+ * For contests worked with the standard messages (the FT Challenge: grid and
+ * report).  The message formats and the sequencer stay as they are; while
+ * the switch is on the CQ carries the tag ("CQ FTC OK1BR JO70"), a QSO always
+ * starts with Tx1 (the partner's distance points come from our grid), the
+ * band switcher uses the contest frequencies, and — a setting — the partner's
+ * RR73 completes the QSO without our 73. */
+
+/* The button and the sign beside the dial follow [state] contest and the tag. */
+static void sync_contest(FtxWindow *win)
+{
+  const gboolean on = win->s->contest != FALSE;
+  if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(win->contest_btn)) != on)
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(win->contest_btn), on);
+  char t[32];
+  if (ftx_msg_cq_tag_ok(win->s->contest_tag)) snprintf(t, sizeof t, "CONTEST · %s", win->s->contest_tag);
+  else snprintf(t, sizeof t, "CONTEST");
+  gtk_label_set_text(GTK_LABEL(win->contest_badge), t);
+  gtk_widget_set_visible(win->contest_badge, on);
+}
+
+static void on_contest(GtkToggleButton *b, gpointer user)
+{
+  FtxWindow *win = user;
+  const gboolean on = gtk_toggle_button_get_active(b);
+  if (on == (win->s->contest != FALSE)) return;        /* following the setting, not a click */
+  win->s->contest = on;
+  sync_contest(win);
+  gen_messages(win);
+  ftx_settings_save(win->s);
+  if (on) {
+    char t[120];
+    if (ftx_msg_cq_tag_ok(win->s->contest_tag)) snprintf(t, sizeof t, "Contest mode: CQ %s · QSOs start with the grid · contest frequencies", win->s->contest_tag);
+    else snprintf(t, sizeof t, "Contest mode: QSOs start with the grid · contest frequencies");
+    toast(win, t);
+  } else {
+    toast(win, "Contest mode off");
+  }
+  /* the radio follows, as it does for FT8 ↔ FT4: to the band's contest
+   * frequency, or back to the everyday one; the decodes of the other
+   * frequency go with it */
+  if (win->connected) {
+    long hz = working_hz(win, ftx_band_for_hz(win->dial_hz));
+    if (hz > 0 && (long)(win->dial_hz + 0.5) != hz) {
+      const gboolean busy = win->transmitting || win->tuning;
+      tune_radio(win, hz);                             /* refuses while transmitting */
+      if (!busy) clear_decodes(win);
+    }
+  }
+  send_status(win);
 }
 
 static void apply_decoder_params(FtxWindow *win)
@@ -908,7 +966,7 @@ static gboolean tick(gpointer data)
 static void gen_messages(FtxWindow *win)
 {
   ftx_msg_gen_std(&win->msgs, win->pc, win->s->call, win->s->grid, win->his_call,
-                  ftx_qso_panel_get_report(win->qso), win->s->rr73);
+                  ftx_qso_panel_get_report(win->qso), win->s->rr73, win->s->contest ? win->s->contest_tag : NULL);
   for (int i = 0; i < 6; i++) ftx_qso_panel_set_message(win->qso, i, win->msgs.tx[i], win->msgs.valid[i]);
   update_card(win);
 }
@@ -918,6 +976,27 @@ static void set_ntx(FtxWindow *win, int n)
   win->ntx = CLAMP(n, 1, 6);
   ftx_qso_panel_set_next(win->qso, win->ntx - 1);
   update_card(win);
+}
+
+/* Contest mode with "No 73 after RR73": his RR73 to our R-report completes
+ * the QSO — both sides have the callsigns, the exchange and a QSL (FT
+ * Challenge rule 7.18: "A third QSL (e.g., 73) is not necessary").  It is
+ * logged here instead of after our 73 and TX switches off; Tx5 stays
+ * selected, so Enable TX would still send the 73.  (WSJT-X 3.0.2 carries
+ * this branch for its contest modes switched off: "Always Send 73 after
+ * receiving RRR or RR73, even in contest mode".) */
+static void contest_qso_done(FtxWindow *win)
+{
+  g_strlcpy(win->tx_note, "QSO complete", sizeof win->tx_note);
+  win->watchdog_count = 0;
+  win->rep_count = 0;
+  /* a weak RR73 can decode in the last stage, when our slot has begun and the
+   * R-report is on its way out once more: nothing is left to say */
+  if (!win->tuning && ftx_tx_engine_active(win->tx)) ftx_tx_engine_stop(win->tx);
+  disable_tx(win);
+  if (win->s->auto_log && !win->qso_logged && win->his_call[0]) log_qso(win, TRUE);
+  toast(win, "RR73 received — QSO complete, TX off");
+  send_status(win);
 }
 
 /* MainWindow::processMessage for FT8/FT4, SpecOp::NONE, no VHF features.
@@ -997,7 +1076,9 @@ static void process_message(FtxWindow *win, const FtxDecodeRow *d, gboolean doub
   snprintf(pat2, sizeof pat2, "/%s ", mybase);
   snprintf(pat3, sizeof pat3, " %s/", mybase);
   const gboolean for_us = strstr(dtext, pat1) || strstr(dtext, pat2) || strstr(dtext, pat3) || strcmp(firstcall, "DE") == 0;
-  const int first = win->s->skip_tx1 ? 2 : 1, first_progress = win->s->skip_tx1 ? REPORT : REPLYING;
+  const gboolean tx1 = win->s->contest || !win->s->skip_tx1;      /* a contest QSO always starts with the grid */
+  const int first = tx1 ? 1 : 2, first_progress = tx1 ? REPLYING : REPORT;
+  gboolean contest_done = FALSE;
 
   if (for_us) {
     char *end;
@@ -1014,6 +1095,10 @@ static void process_message(FtxWindow *win, const FtxDecodeRow *d, gboolean doub
           set_ntx(win, 4);
         } else if ((win->progress > CALLING && win->progress < ROGERS) || strcmp(w3, "RRR") == 0 || strcmp(w3, "RR73") == 0) {
           set_ntx(win, 5);
+          /* contest mode: the partner's RR73 answering the R-report we sent */
+          if (win->s->contest && win->s->contest_no73 && strcmp(w3, "RR73") == 0 && win->progress == ROGER_REPORT &&
+              partner_base[0] && strstr(w2, partner_base) != NULL &&
+              win->tx_ntx_now == 3 && strcmp(win->qso_call, win->his_call) == 0) contest_done = TRUE;
         } else if (win->progress == ROGERS) {
           set_ntx(win, 6);
           toast(win, "QSO complete");
@@ -1084,6 +1169,7 @@ static void process_message(FtxWindow *win, const FtxDecodeRow *d, gboolean doub
   ftx_qso_panel_set_report(win->qso, n);
   gen_messages(win);
   apply_decoder_params(win);
+  if (contest_done) { contest_qso_done(win); return; }
   /* quick_call ("Double-click on call sets Tx enable"): the call goes out in our next period */
   if (double_clicked) {
     rearm(win);
@@ -1501,6 +1587,7 @@ static void apply_settings(FtxWindow *win)
   ftx_status_bar_set_clock_health(win->sb, win->s->show_dt_health, FALSE, 0, win->s->clock_warn_dt);
   if (!win->s->all_txt && win->all_txt) { fclose(win->all_txt); win->all_txt = NULL; }
   update_title(win);
+  sync_contest(win);
   gen_messages(win);
   apply_decoder_params(win);
   logger_apply(win);
@@ -1561,8 +1648,12 @@ static void act_about(GSimpleAction *a, GVariant *p, gpointer user)
 
 char *ftx_window_debug_info(FtxWindow *win)
 {
-  char fftw[64], psk[400];
+  char fftw[64], psk[400], contest[96];
   snprintf(fftw, sizeof fftw, "%s", fftwf_version);
+  if (win->s->contest)
+    snprintf(contest, sizeof contest, "on, CQ tag %s, %s", ftx_msg_cq_tag_ok(win->s->contest_tag) ? win->s->contest_tag : "none",
+             win->s->contest_no73 ? "no 73 after RR73" : "73 after RR73");
+  else snprintf(contest, sizeof contest, "off");
   if (!win->s->psk_enable) {
     snprintf(psk, sizeof psk, "off");
   } else {
@@ -1579,6 +1670,7 @@ char *ftx_window_debug_info(FtxWindow *win)
     "Decoders: ported from WSJT-X v3.0.2 (git ccdfaf3); %s\n"
     "TCI: %s (configured: %s) — %s%s%s%s\n"
     "Mode %s, Rx %d Hz, Tx %d Hz, depth %d, AP %s, range %d–%d Hz\n"
+    "Contest mode: %s\n"
     "PSK Reporter: %s\n"
     "Config: %s\n"
     "Data: %s\n"
@@ -1596,6 +1688,7 @@ char *ftx_window_debug_info(FtxWindow *win)
     win->connected ? ftx_rx_engine_protocol(win->eng) : "",
     win->s->ft4 ? "FT4" : "FT8", win->s->rx_hz, win->s->tx_hz, win->s->depth, win->s->ap ? "on" : "off",
     win->s->nfa, win->s->nfb,
+    contest,
     psk,
     ftx_settings_path(), ftx_settings_data_dir(),
     win->cty ? "VER" : "not found", win->cty && ftx_cty_version(win->cty) ? ftx_cty_version(win->cty) : "",
@@ -1718,6 +1811,16 @@ GtkWidget *ftx_window_new(AdwApplication *app, FtxSettings *s)
   gtk_widget_add_css_class(win->modelab, "band");
   gtk_box_append(GTK_BOX(dialbox), win->dial);
   gtk_box_append(GTK_BOX(dialbox), win->modelab);
+  /* contest mode shows here, drawn by the program like the TX badge (a
+   * theme may recolour the toggle button beyond recognition) */
+  win->contest_badge = gtk_label_new("CONTEST");
+  gtk_widget_add_css_class(win->contest_badge, "badge");
+  gtk_widget_add_css_class(win->contest_badge, "contest");
+  gtk_widget_set_valign(win->contest_badge, GTK_ALIGN_CENTER);
+  gtk_widget_set_tooltip_text(win->contest_badge, "Contest mode is on: the CQ carries the contest tag, a QSO starts with the grid (Tx1), "
+                                                  "the band switcher uses the contest frequencies");
+  gtk_widget_set_visible(win->contest_badge, FALSE);
+  gtk_box_append(GTK_BOX(dialbox), win->contest_badge);
   adw_header_bar_pack_start(ADW_HEADER_BAR(hdr), dialbox);
   GMenu *menu = g_menu_new();
   g_menu_append(menu, "Preferences", "win.preferences");
@@ -1749,11 +1852,17 @@ GtkWidget *ftx_window_new(AdwApplication *app, FtxSettings *s)
     win->band_dd = gtk_drop_down_new_from_strings(names);
   }
   gtk_drop_down_set_selected(GTK_DROP_DOWN(win->band_dd), GTK_INVALID_LIST_POSITION);
-  gtk_widget_set_tooltip_text(win->band_dd, "Band: tunes the radio to the mode's working frequency (Preferences › Frequencies) and switches it to DIGU");
+  gtk_widget_set_tooltip_text(win->band_dd, "Band: tunes the radio to the mode's working frequency (Preferences › Frequencies; the contest one in contest mode) and switches it to DIGU");
   gtk_widget_set_valign(win->band_dd, GTK_ALIGN_CENTER);
   gtk_widget_set_sensitive(win->band_dd, FALSE);
   g_signal_connect(win->band_dd, "notify::selected", G_CALLBACK(on_band), win);
   adw_header_bar_pack_end(ADW_HEADER_BAR(hdr), win->band_dd);
+  win->contest_btn = gtk_toggle_button_new_with_label("Contest");
+  gtk_widget_set_tooltip_text(win->contest_btn, "Contest mode (standard messages, e.g. the FT Challenge): CQ with the contest tag, every QSO starts with the grid, "
+                                                "the band switcher goes to the contest frequencies — Preferences › Station › Contest");
+  gtk_widget_set_valign(win->contest_btn, GTK_ALIGN_CENTER);
+  g_signal_connect(win->contest_btn, "toggled", G_CALLBACK(on_contest), win);
+  adw_header_bar_pack_end(ADW_HEADER_BAR(hdr), win->contest_btn);
 
   /* waterfall over the lower panes */
   win->wf = FTX_WATERFALL(ftx_waterfall_new());
