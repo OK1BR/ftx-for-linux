@@ -825,3 +825,81 @@ and tests the limits on the air tomorrow ("na 20m není už žádný provoz") �
 while the called station works someone else; read WSJT-X's "Wait & Call" —
 `DX_Call_Button`, `stopWCTimer` in mainwindow.cpp — before designing it).
 Closed today: #1, #3, #4.  No release until Richard asks for one.
+
+2026-12-01: **#9 contest mode for standard-message contests** (the International
+FT Challenge, 5–6 December 2026, 1800 UTC Saturday to 2359 UTC Sunday; Richard:
+"dalsi ticket ke zpracovani, #9").  Read at the sponsor that day
+(rttycontesting.com/ft-challenge/ rules, faq, logging-software): the exchange is
+grid + SNR with the standard messages; recommended sub-bands FT8 3.590 / 7.090 /
+14.090 / 21.090 / 28.090, FT4 3.580 / 7.080 / 14.080 (14.083 advised, 14.080 is
+the everyday frequency) / 21.080 / 28.080, the dial at the bottom; "CQ FTC" is
+the sponsor's example; always call with Tx1 (FAQ); rule 7.18 "a third QSL
+(e.g., 73) is not necessary"; rule 7.13 the operator acts for each QSO; any
+station anywhere on the five bands counts, the everyday frequencies too.
+Built: `[state] contest`, switched by the **Contest** toggle in the header (left
+of the band switcher); while on, a `CONTEST · FTC` badge drawn by the program
+stands beside the dial.  `ftx_msg_gen_std` takes a CQ tag (`[contest] tag`, one
+to four letters, default FTC, empty = a plain CQ; standard callsigns only, the
+plain CQ when the tagged one does not pack); `process_message` starts a QSO with
+Tx1 whatever `skip_tx1` says; `working_hz` returns `[contest] ft8_<band>` /
+`ft4_<band>` (defaults in `bands.c`, 0 = the everyday frequency), so the band
+switcher and FT8 ↔ FT4 go to the contest frequencies, and the toggle itself
+retunes (to the contest frequency, or back to the everyday one) and clears the
+decodes; `[contest] no_73` (default on; Preferences › Station › Contest › "No 73
+after RR73"): the partner's RR73 to the R-report we sent (progress ROGER_REPORT,
+our last transmission Tx3 to him) completes the QSO — logged at once, TX off,
+"QSO complete" on the console, Tx5 stays selected, a repeat already on its way
+out is stopped; after RRR the 73 still goes out.  Both "to design" points of the
+issue were decided here (the header toggle + badge; the 73 dropped, as a
+setting) and are to be tuned from use.  Preferences: Station › Contest (tag, the
+73 rule), Frequencies › Contest FT8 / Contest FT4; About › Debug info has a
+"Contest mode" line.  The logger is not told: `special_op` stays 0, the contest
+log is log-for-linux#13.
+Verified headless against the mock (own call K1JT, Richard's theme, fake logger
+on 22370): the toggle shows the badge and "CQ FTC K1JT FN20" and sends vfo
+14090000 + digu; 40 m → 7090000, FT4 → 7080000, 17 m (no contest frequency) →
+18104000, FT8 → 18100000, 20 m → 14090000, off → 14074000; the state survives
+a restart; Call CQ captured and decoded as "CQ FTC K1JT FN20"; with
+`skip_tx1=true` a double-click on "CQ HA0DU KN07" sent Tx1 "HA0DU K1JT FN20",
+his -15 → "HA0DU K1JT R-22", his RR73 → QSO Logged (sent -22, rcvd -15) with no
+third key-up; with `no_73=false` the 73 went out and the QSO was logged after
+it; contest off + `skip_tx1=true` still starts with Tx2; `tag=WW` → "CQ WW …",
+an empty tag → the plain CQ and a bare CONTEST badge.  Not verified: typing
+into the tag row and the two contest groups of the Frequencies page (Broadway:
+typed letters do not reach GTK over CDP, the page tabs do not take a click),
+and the whole thing on the air.  83 gates green (tagged CQs in
+`test_messages`, the contest table and the settings round trip in
+`test_bands`).
+**RX engine bug found on the way, fixed separately**: "the radio was keyed in
+this period" was a flag consumed by whichever period ended next, but the audio
+that completes a period arrives some tens of ms after the UTC boundary and the
+next period's key-up (a tick after the boundary) can come first — then the
+period before was reported "skipped · radio keyed" and the period we
+transmitted in was decoded from the first stage after the unkey (13.5 s),
+i.e. on whatever the receiver streams during our own transmission.  Measured
+against the mock in FT4: 1 of 10 transmissions on the old code.  Now the key-up
+and unkey times are kept and a period is keyed when they overlap its UTC span
+(`ftx_period_start_us`, `ftx_period_overlaps` in `period.[ch]`, cases in
+`test_period`): 0 of 21, and 0 of 17 with the mock's audio in bursts
+(`MOCK_BURST=2`), where the key-up came first once and was booked right.
+`FTX_RX_TIMING=1` prints an "end:" line per period (decoded / skipped, and
+"the next period's key-up came first").  Possibly the source of the stray AP
+decodes seen on the air in October — not proven.
+Headless notes: `dev/tools/tci_mock_server` takes a list of WAVs after the
+capture path and SIGHUP steps through it (sim_ap1 / sim_ap3 / sim_ap7 = "CQ
+HA0DU KN07" / "K1JT HA0DU -15" / "K1JT HA0DU RR73": a whole search-and-pounce
+QSO for the own call K1JT); its handlers are set with sigaction — under
+`_POSIX_C_SOURCE` glibc's signal() resets the handler after one delivery and the
+second SIGHUP killed the server.  A headless Chrome left over from an earlier
+start keeps the debugging port and every CDP call then hangs on its dead page —
+kill by PID before starting another.  Tab key events reach GTK under Broadway
+(they scroll a preferences page), typed letters do not.  No `rm` in helper
+scripts either — unique file names instead.
+State: commits pushed; ~/.local still holds 0852b1b and neither FTX nor
+sdr-for-linux was running on 2026-12-01 — the install waits for Richard's
+"ano", then his try on the air before the contest; #9 is closed with a comment
+and his "ano" after that.  Open: #5, #6, #7 (his test on the air still owed),
+#8, #9.  Seen and left alone: toggling contest mode off is the quick way to the
+everyday frequency of the band, and it also returns to the plain CQ — if he
+wants CQ FTC on 14.074 or a one-click hop inside contest mode, that is a
+follow-up to ask him about, not built.
