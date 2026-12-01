@@ -56,4 +56,19 @@ void ftx_period_push_at(FtxPeriod *p, const float *mono, guint nframes, guint ra
 /* Statistics since start / last reset. */
 guint ftx_period_reanchors(FtxPeriod *p);
 
+/* The UTC start (µs since the epoch) of the period a callback stamped nutc
+ * (HHMMSS; FT4's half-second starts are truncated to the second there): the
+ * latest such period that began at or before now_us. */
+gint64 ftx_period_start_us(int nutc, int period_ms, gint64 now_us);
+
+/* TRUE when the interval from_us .. until_us (until_us 0 = still going on,
+ * from_us 0 = never) overlaps the period that starts at start_us.  The RX
+ * engine asks it about our transmission: a period is "keyed" by the clock,
+ * whatever order the key-up and the period's callbacks arrive in. */
+static inline gboolean ftx_period_overlaps(gint64 start_us, int period_ms, gint64 from_us, gint64 until_us)
+{
+  if (from_us == 0) return FALSE;
+  return from_us < start_us + (gint64)period_ms * 1000 && (until_us == 0 || until_us > start_us);
+}
+
 #endif /* FTX_PERIOD_H */

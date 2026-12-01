@@ -26,6 +26,7 @@ struct job {
   double   dial_hz, drift_ms;
   int      gap_ms, peak;
   FtxRxPeriodStatus status;
+  gboolean key_first;           /* END: the next period's key-up arrived before this period's end */
   gboolean ft4;
   ftx_ft8_params p8;
   ftx_ft4_params p4;
@@ -61,7 +62,7 @@ struct _FtxRxEngine {
   GAsyncQueue  *queue;
   GThread      *worker;
   gboolean      connected;
-  gboolean      keyed_seen;     /* the radio was keyed at some point of the period being assembled */
+  gint64        key_on_us, key_off_us;   /* the radio's last key-up and unkey (real time); on 0 = never, off 0 = still keyed */
 
   /* worker thread only */
   gboolean    ltry_a8;
@@ -181,6 +182,10 @@ static gpointer worker(gpointer data)
     struct job *j = g_async_queue_pop(e->queue);
     if (j->kind == JOB_STOP) { g_free(j); break; }
     if (j->kind == JOB_END) {
+      if (g_getenv("FTX_RX_TIMING"))
+        g_printerr("timing: %06d end: %s%s\n", j->nutc, j->status == FTX_RX_PERIOD_KEYED ? "skipped, radio keyed" :
+                   j->status == FTX_RX_PERIOD_GAP ? "skipped, audio gap" : "decoded",
+                   j->key_first ? " (the next period's key-up came first)" : "");
       emit_period(e, j, j->status, e->nd, e->decode_ms, e->dt_sum);
       e->nd = 0; e->dt_sum = 0; e->decode_ms = 0;
       g_free(j);
@@ -227,13 +232,27 @@ static struct job *job_new(FtxRxEngine *e, int kind, int day, int nutc)
   return j;
 }
 
+/* Was the radio keyed at any time of the period stamped nutc?  Told by the
+ * clock, not by which event comes first: the audio that completes a period
+ * arrives some tens of ms after the UTC boundary, and the key-up of the next
+ * period (a tick after the boundary) can come before it.  A flag consumed by
+ * "the period that ends next" then booked our transmission to the period
+ * before, and the keyed period was decoded from the first stage after the
+ * unkey — one transmission in ten against the mock (2026-12-01).  Call with
+ * e->lock held. */
+static gboolean period_keyed(FtxRxEngine *e, int nutc, gboolean ft4)
+{
+  const int period_ms = ft4 ? 7500 : 15000;
+  return ftx_period_overlaps(ftx_period_start_us(nutc, period_ms, g_get_real_time()), period_ms, e->key_on_us, e->key_off_us);
+}
+
 /* a stage of the period is in: decode it now (the state between the stages
  * of one period lives in the decoder context) */
 static void on_stage(const int16_t *samples, guint nsamp, int stage, int day, int nutc, int gap_ms, gpointer user)
 {
   FtxRxEngine *e = user;
   g_mutex_lock(&e->lock);
-  gboolean keyed = e->keyed_seen;
+  gboolean keyed = period_keyed(e, nutc, e->ft4);
   g_mutex_unlock(&e->lock);
   if (gap_ms > 0 || keyed || ftx_tci_client_tx(e->tci)) return;    /* the END job reports why */
   struct job *j = job_new(e, JOB_STAGE, day, nutc);
@@ -253,8 +272,8 @@ static void on_period(const int16_t *samples, guint nsamp, int day, int nutc, do
   j->drift_ms = drift_ms; j->gap_ms = gap_ms; j->peak = peak;
   g_mutex_lock(&e->lock);
   e->periods++;
-  gboolean keyed = e->keyed_seen || ftx_tci_client_tx(e->tci);
-  e->keyed_seen = FALSE;
+  gboolean keyed = period_keyed(e, nutc, j->ft4);
+  j->key_first = !keyed && ftx_tci_client_tx(e->tci);
   j->status = FTX_RX_PERIOD_DECODED;
   if (gap_ms > 0) { e->skipped_gap++; j->status = FTX_RX_PERIOD_GAP; }
   else if (keyed) { e->skipped_keyed++; j->status = FTX_RX_PERIOD_KEYED; }
@@ -338,11 +357,10 @@ static void on_radio_mode(const char *mode, gpointer user)
 static void on_tx(gboolean tx, gpointer user)
 {
   FtxRxEngine *e = user;
-  if (tx) {
-    g_mutex_lock(&e->lock);
-    e->keyed_seen = TRUE;          /* our own transmission: that period is not decoded */
-    g_mutex_unlock(&e->lock);
-  }
+  g_mutex_lock(&e->lock);          /* our own transmission: the periods it touches are not decoded */
+  if (tx) { e->key_on_us = g_get_real_time(); e->key_off_us = 0; }
+  else if (e->key_on_us && !e->key_off_us) e->key_off_us = g_get_real_time();
+  g_mutex_unlock(&e->lock);
   struct emit *m = emit_new(user, EM_TX);
   m->tx = tx;
   emit(m);
@@ -460,6 +478,7 @@ gboolean ftx_rx_engine_connect(FtxRxEngine *e, const char *server, GError **erro
     return FALSE;
   }
   e->tci = ftx_tci_client_new(server);
+  e->key_on_us = e->key_off_us = 0;
   g_mutex_lock(&e->audio_lock);
   e->period = period_new_for(e, e->ft4);
   spectrum_reset(e);

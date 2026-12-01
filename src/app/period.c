@@ -70,6 +70,18 @@ void ftx_period_set_stages(FtxPeriod *p, const guint *marks, int nmarks, FtxPeri
   while (p->next_stage < p->nmarks && (gint64)p->marks[p->next_stage] <= p->idx) p->next_stage++;
 }
 
+gint64 ftx_period_start_us(int nutc, int period_ms, gint64 now_us)
+{
+  const gint64 day_ms = 86400000;
+  const gint64 now_ms = now_us / 1000;
+  const gint64 sod_ms = ((gint64)(nutc / 10000) * 3600 + (gint64)((nutc / 100) % 100) * 60 + nutc % 100) * 1000;
+  /* period_stamp truncates the start to the second: the start itself is the
+   * next multiple of the period (a day is a whole number of periods) */
+  gint64 start_ms = now_ms - now_ms % day_ms + (sod_ms + period_ms - 1) / period_ms * period_ms;
+  if (start_ms > now_ms) start_ms -= day_ms;           /* stamped before midnight, asked after it */
+  return start_ms * 1000;
+}
+
 static void period_stamp(FtxPeriod *p, int *day, int *nutc)
 {
   gint64 start_ms = p->period_index * p->period_ms;
