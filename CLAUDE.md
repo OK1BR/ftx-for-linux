@@ -1144,3 +1144,30 @@ family's issue labels (needs-live-check, at-the-radio, debt, deferred,
 severity: high / medium / low), and the social preview card in the family's
 style (black, the name, two lines, FT8 tones over time as the motif), made by
 the family's card generator and uploaded through the repository settings.
+
+2026-12-06 (late afternoon): **#9 looked at with the day's data** (Richard:
+"podíváme se ještě na #9, máme data k vyhodnocení?").  The contest log of
+log-for-linux and ALL.TXT up to 15:21 UTC: 48 QSOs, all FT8 on 20 m at
+14.090, 253 transmissions, all search and pounce (one "CQ FTC OK1BR JO60",
+unanswered).  37 QSOs ended on his RR73 without a 73 of ours, 23 of them in
+two transmissions; one RRR got its 73.  Every QSO since the locator memory
+went in has a locator; the four "R + grid" stations met after "My report
+before RR73" got our R-report first and the log holds the report that went
+out; the one "?" decode since (an RR73 from NZ4N) was not used, the R-report
+was repeated and the clean RR73 came a period later.  The repeat limit
+stopped TX sixteen times after exactly four unanswered calls.  36 % of the
+transmissions went to thirteen stations that never completed (PH3T 26,
+9A4AA 14) — material for #8.  Not exercised: other bands, FT4, running on
+CQ, the CQ limit (#7), and "always Tx1" against Skip Tx1 (his is off).  A
+fourth morning entry carries a sent report that never went out: EA5U (with
+SV2AOB, OQ0Q, RZ3Z).
+**One 73 for a repeated RR73** (his "můžeš"): four of the forty-one stations
+that sent RR73 kept sending it, two to six times, until he sent a 73 by hand
+— their programs wait for it.  After the "No 73" rule has closed and logged a
+QSO, the partner's first repeated RR73 (another period, not a "?" decode, the
+DX unchanged, Tx5 still selected, auto sequence on) switches TX on for one 73;
+TX goes off after it as after any 73 and a further repeat gets none.
+Verified headless against the mock (CQ, -15, then RR73 in every period):
+Tx1, R-05, QSO Logged once at the first RR73, one "HA0DU K1JT 73" two periods
+later, nothing after four more repeats.  84 gates green.  Not verified: on
+the air.
