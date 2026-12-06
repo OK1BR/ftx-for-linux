@@ -1141,5 +1141,6 @@ the issue chooser's link to Discussions, a "Questions and conversation"
 section in the README, Discussions switched on, the topics amateur-radio,
 ham-radio, ft8, ft4, wsjt-x, digital-modes, gtk4, libadwaita, tci, and the
 family's issue labels (needs-live-check, at-the-radio, debt, deferred,
-severity: high / medium / low).  Not done: the social preview image the other
-three have — it is set by hand in the repository settings on the web.
+severity: high / medium / low), and the social preview card in the family's
+style (black, the name, two lines, FT8 tones over time as the motif), made by
+the family's card generator and uploaded through the repository settings.
