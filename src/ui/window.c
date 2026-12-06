@@ -11,6 +11,7 @@
 
 #include "app/bands.h"
 #include "app/cty.h"
+#include "app/heard.h"
 #include "app/messages.h"
 #include "app/rx_engine.h"
 #include "app/tci_client.h"
@@ -41,6 +42,7 @@ struct _FtxWindow {
   FtxWsjtxUdp    *udp;           /* WSJT-X UDP to log-for-linux                    */
   GHashTable     *b4;            /* calls the logger highlighted as worked before   */
   GHashTable     *newdx;         /* calls the logger highlighted as a new DXCC entity */
+  FtxHeard       *heard;         /* the locator each station decoded last sent      */
   char            udp_host_live[64]; int udp_port_live;   /* what the client runs with */
   gboolean        logger_replied;
   guint           logged_count;
@@ -1155,6 +1157,19 @@ static void process_message(FtxWindow *win, const FtxDecodeRow *d, gboolean doub
     g4[4] = '\0';
     if (strncmp(win->his_grid, g4, 4) != 0) set_dx(win, win->his_call, g4);
   }
+  /* a message without a locator — he answers with a report, or we return to
+   * him after calling someone else: the locator he last sent in a CQ or a
+   * call (heard.h).  WSJT-X leaves the DX Grid empty here unless CALL3.TXT
+   * has the call, and the QSO goes into the log without one. */
+  if (!win->his_grid[0] && win->his_call[0]) {
+    const char *heard = ftx_heard_grid(win->heard, win->his_call);
+    if (heard) {
+      char call[16], g4[8];
+      g_strlcpy(call, win->his_call, sizeof call);
+      g_strlcpy(g4, heard, sizeof g4);
+      set_dx(win, call, g4);
+    }
+  }
   /* m_rptRcvd: a report in his message to us, whether we double-clicked or the
    * sequencer took it; a message without one leaves the last report alone */
   {
@@ -1209,6 +1224,9 @@ static void on_decode(const FtxRxDecode *d, gpointer user)
   char mybase[16], w1[16], w2[16], w3[16], w4[16];
   ftx_msg_base_call(win->s->call, mybase, sizeof mybase);
   ftx_msg_tokens(d->msg, w1, w2, w3, w4);
+  /* his locator, should a QSO with him begin or resume with a message that
+   * carries none; a "?" decode is not taken at its word */
+  if (!(d->nap != 0 && d->qual < 0.17f)) ftx_heard_note(win->heard, d->msg);
 
   /* for_us: the first word is my call (the Rx-pane rule of readFromStdout) */
   char first[16] = "";
@@ -1672,6 +1690,7 @@ char *ftx_window_debug_info(FtxWindow *win)
     "TCI: %s (configured: %s) — %s%s%s%s\n"
     "Mode %s, Rx %d Hz, Tx %d Hz, depth %d, AP %s, range %d–%d Hz\n"
     "Contest mode: %s\n"
+    "Locators heard: %u stations\n"
     "PSK Reporter: %s\n"
     "Config: %s\n"
     "Data: %s\n"
@@ -1690,6 +1709,7 @@ char *ftx_window_debug_info(FtxWindow *win)
     win->s->ft4 ? "FT4" : "FT8", win->s->rx_hz, win->s->tx_hz, win->s->depth, win->s->ap ? "on" : "off",
     win->s->nfa, win->s->nfb,
     contest,
+    ftx_heard_count(win->heard),
     psk,
     ftx_settings_path(), ftx_settings_data_dir(),
     win->cty ? "VER" : "not found", win->cty && ftx_cty_version(win->cty) ? ftx_cty_version(win->cty) : "",
@@ -1719,6 +1739,7 @@ static void ftx_window_dispose(GObject *obj)
   if (win->psk) { ftx_pskreporter_set_state_cb(win->psk, NULL, NULL); ftx_pskreporter_free(win->psk); win->psk = NULL; }
   g_clear_pointer(&win->b4, g_hash_table_unref);
   g_clear_pointer(&win->newdx, g_hash_table_unref);
+  g_clear_pointer(&win->heard, ftx_heard_free);
   if (win->tx) { ftx_tx_engine_free(win->tx); win->tx = NULL; }
   if (win->eng) { ftx_rx_engine_free(win->eng); win->eng = NULL; }
   if (win->all_txt) { fclose(win->all_txt); win->all_txt = NULL; }
@@ -1760,6 +1781,7 @@ GtkWidget *ftx_window_new(AdwApplication *app, FtxSettings *s)
   win->tx = ftx_tx_engine_new(g_main_context_default());
   win->b4 = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
   win->newdx = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+  win->heard = ftx_heard_new();
   win->udp = ftx_wsjtx_udp_new("FTX for Linux", FTX_VERSION, "");
   ftx_wsjtx_udp_set_highlight_cb(win->udp, on_highlight, win);
   ftx_wsjtx_udp_set_halt_cb(win->udp, on_halt_request, win);
