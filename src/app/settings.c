@@ -27,6 +27,7 @@ static const struct key {
   KF(6, "17m"), KF(7, "15m"), KF(8, "12m"), KF(9, "10m"), KF(10, "6m"),
 #undef KF
   K("contest", "tag", T_STR, contest_tag), K("contest", "no_73", T_BOOL, contest_no73),
+  K("contest", "report_first", T_BOOL, contest_rpt_first),
 #define KC(i, n) K("contest", "ft8_" n, T_INT, contest_ft8[i]), K("contest", "ft4_" n, T_INT, contest_ft4[i])
   KC(0, "160m"), KC(1, "80m"), KC(2, "60m"), KC(3, "40m"), KC(4, "30m"), KC(5, "20m"),
   KC(6, "17m"), KC(7, "15m"), KC(8, "12m"), KC(9, "10m"), KC(10, "6m"),
@@ -66,7 +67,7 @@ void ftx_settings_defaults(FtxSettings *s)
   s->tci_server[0] = '\0'; s->connect_at_start = TRUE;
   s->tx_level_pct = 90; s->check_mode = TRUE;
   for (int b = 0; b < FTX_NBANDS; b++) { s->freq_ft8[b] = (int)ftx_bands[b].ft8_hz; s->freq_ft4[b] = (int)ftx_bands[b].ft4_hz; }
-  g_strlcpy(s->contest_tag, "FTC", sizeof s->contest_tag); s->contest_no73 = TRUE; s->contest = FALSE;
+  g_strlcpy(s->contest_tag, "FTC", sizeof s->contest_tag); s->contest_no73 = TRUE; s->contest_rpt_first = TRUE; s->contest = FALSE;
   for (int b = 0; b < FTX_NBANDS; b++) { s->contest_ft8[b] = (int)ftx_bands[b].contest_ft8_hz; s->contest_ft4[b] = (int)ftx_bands[b].contest_ft4_hz; }
   s->depth = 3; s->ap = TRUE; s->nfa = 200; s->nfb = 4000; s->clock_warn_dt = 0.5; s->show_dt_health = TRUE;
   s->palette = 0; s->rows_per_s = 8; s->wf_labels = TRUE; s->filter_op = 60;

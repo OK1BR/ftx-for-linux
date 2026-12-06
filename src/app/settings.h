@@ -38,6 +38,7 @@ typedef struct {
    * these dial frequencies (0 = the everyday one of [frequencies]). */
   char     contest_tag[8];  /* "FTC" → "CQ FTC OK1BR JO70"; up to four letters, empty = a plain CQ */
   gboolean contest_no73;    /* his RR73 completes the QSO: logged then, no 73 from us */
+  gboolean contest_rpt_first;   /* he rogers before a report of ours went out: our R-report first, RR73 is his */
   int      contest_ft8[FTX_NBANDS], contest_ft4[FTX_NBANDS];
   /* [decoder] */
   int      depth;           /* 1..3                                         */

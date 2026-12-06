@@ -1089,7 +1089,24 @@ static void process_message(FtxWindow *win, const FtxDecodeRow *d, gboolean doub
     gboolean w3_num = w3[0] && *end == '\0';
     if ((strstr(w1, mybase) || strcmp(w1, "DE") == 0) &&
         (strstr(w2, partner_base) != NULL || double_clicked || win->progress == CALLING)) {
-      if (ftx_msg_is_grid(w3)) {
+      /* Contest mode, "My report before RR73" (not WSJT-X): he rogers what he
+       * has of us before any report of ours went out to him — "R-23" straight
+       * after our call, or "R KN10" from a station in a grid-only contest
+       * mode.  WSJT-X answers RR73, and the QSO is over without our SNR (the
+       * FT Challenge exchange is grid and SNR, rule 7.17).  Here our R-report
+       * (Tx3) goes out first and his RR73 completes the QSO, in the same
+       * number of transmissions.  Tried once: when he only repeats himself,
+       * the roger goes out as WSJT-X would have sent it. */
+      const gboolean he_rogers = (strcmp(w3, "R") == 0 && ftx_msg_is_grid(w4)) || (w3[0] == 'R' && (w3[1] == '-' || w3[1] == '+'));
+      const gboolean report_out = win->rpt_sent[0] && partner_base[0] && strcmp(partner_base, base_call) == 0;
+      const gboolean rpt_first = win->s->contest && win->s->contest_rpt_first && he_rogers;
+      if (rpt_first && !report_out) {
+        set_ntx(win, 3);
+        win->progress = ROGER_REPORT;
+      } else if (rpt_first && win->progress == ROGER_REPORT) {
+        set_ntx(win, 4);
+        win->progress = ROGERS;
+      } else if (ftx_msg_is_grid(w3)) {
         set_ntx(win, 2);
         win->progress = REPORT;
       } else if (strcmp(w3, "RRR") == 0 || (w3_num && n3 == 73 && win->progress == ROGERS) || strcmp(w3, "RR73") == 0 ||
@@ -1667,11 +1684,12 @@ static void act_about(GSimpleAction *a, GVariant *p, gpointer user)
 
 char *ftx_window_debug_info(FtxWindow *win)
 {
-  char fftw[64], psk[400], contest[96];
+  char fftw[64], psk[400], contest[128];
   snprintf(fftw, sizeof fftw, "%s", fftwf_version);
   if (win->s->contest)
-    snprintf(contest, sizeof contest, "on, CQ tag %s, %s", ftx_msg_cq_tag_ok(win->s->contest_tag) ? win->s->contest_tag : "none",
-             win->s->contest_no73 ? "no 73 after RR73" : "73 after RR73");
+    snprintf(contest, sizeof contest, "on, CQ tag %s, %s, %s", ftx_msg_cq_tag_ok(win->s->contest_tag) ? win->s->contest_tag : "none",
+             win->s->contest_no73 ? "no 73 after RR73" : "73 after RR73",
+             win->s->contest_rpt_first ? "my report before RR73" : "RR73 at once");
   else snprintf(contest, sizeof contest, "off");
   if (!win->s->psk_enable) {
     snprintf(psk, sizeof psk, "off");
