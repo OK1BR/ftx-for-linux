@@ -998,3 +998,11 @@ period shifts its rows under the pointer — double-click decodes in the Band
 activity pane; `ADW_DISABLE_PORTAL=1` does not keep the portal off the private
 bus (the coredump at teardown stays).  The test instance is ended by PID —
 `gapplication action … quit` would reach the live one.
+Installed and restarted with Richard's "muzes" (2026-12-06 11:47 UTC, the
+contest running): ~/.local holds 92ca183 (sha256 of the binary = the build's),
+the live instance was quit at a quiet moment (last transmission 81 s before)
+and started through Hyprland; it decodes again from period 114715 on 14.090,
+config intact (JO60TD, contest on).  TX is off after a start and the locator
+memory begins empty.  Next problem, asked: the sent report that never went
+out — in contest mode answer the partner's "R-nn" / "R GRID" with our
+R-report (Tx3) instead of RR73 when no report of ours has gone out yet.
