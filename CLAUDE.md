@@ -1093,3 +1093,14 @@ work address (the Gmail connector's account) although the approval question
 named the private one — the connector's account must be checked, and named,
 before asking.  The answer decides what log-for-linux writes instead of
 "599".
+Corrected the same hour (Richard: "proto do pici s celymi mcp, tu mas pouzivat
+IMAP napojeni", then "jo" to the full preview): the same question went out
+again from his private address over SMTP with the GNOME Online
+Accounts token (the mail canon of the `work` project memory), asking the
+sponsor to disregard the first message and to reply there; found in that
+account's Sent folder over IMAP (`mail-md -s osobni`, UID 844).  The first
+mail cannot be recalled (Gmail's Undo Send is a 5–30 s window, Google's help
+page read that day).  **Mail in this project as everywhere: never the Gmail
+MCP connector — read with `mail-md`, send by the SMTP canon, and look through
+the memories of all projects for an established procedure before reaching for
+a new tool.**
