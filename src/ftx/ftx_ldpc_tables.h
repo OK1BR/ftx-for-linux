@@ -1,4 +1,6 @@
-/* ftx_ldpc_tables.h — tables of the (174,91) LDPC code (see ftx_ldpc_tables.c). */
+/* ftx_ldpc_tables.h — tables of the (174,91) LDPC code.  See ftx_ldpc_tables.c
+ * for the WSJT-X v3.0.2 files they are transcribed from, the WSJT-X copyright
+ * and the GPL-3.0-or-later notice. */
 #ifndef FTX_LDPC_TABLES_H
 #define FTX_LDPC_TABLES_H
 

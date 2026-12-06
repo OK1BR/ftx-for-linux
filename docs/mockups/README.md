@@ -6,6 +6,10 @@ They are **not part of the meson build**.  The layout they show is
 implemented in `src/ui/`; the live program replaces the synthetic data with
 the real decoder, TCI audio and the WSJT-X QSO logic.
 
+This is the design record of October 2026.  The program has moved on since
+— the band switcher, contest mode, PSK Reporter, the worked-before and DXCC
+tags — and the [README](../../README.md) describes the window as it is.
+
 | File | What it shows |
 |---|---|
 | `ftx_main_window_v2.c` → `ftx_main_window_v2.png` | the main window (second layout pass, 2026-10-11), 1519×1364, mid-QSO with our Tx3 on the air, under the author's GTK stylesheet |
