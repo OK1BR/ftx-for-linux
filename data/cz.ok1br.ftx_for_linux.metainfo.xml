@@ -27,6 +27,12 @@
   <url type="homepage">https://github.com/OK1BR/ftx-for-linux</url>
   <url type="bugtracker">https://github.com/OK1BR/ftx-for-linux/issues</url>
   <url type="vcs-browser">https://github.com/OK1BR/ftx-for-linux</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/OK1BR/ftx-for-linux/main/docs/img/main-window.png</image>
+      <caption>The waterfall, the console and the decode lists during an FT8 contest QSO</caption>
+    </screenshot>
+  </screenshots>
   <categories>
     <category>AudioVideo</category>
     <category>Audio</category>
