@@ -50,6 +50,8 @@ struct _FtxWindow {
   char            rpt_sent[8];   /* m_rptSent: the report in the message we transmitted */
   gint64          qso_on_us;     /* m_dateTimeQSOOn                                 */
   gboolean        qso_logged;
+  gboolean        rr73_owes_73;  /* contest: his RR73 closed the QSO without our 73; one goes out if he repeats it */
+  int             rr73_nutc;     /* the period that RR73 came in                    */
   FtxPskReporter *psk;           /* spotting to PSK Reporter                        */
   gboolean        psk_on;        /* spotting now: enabled, radio connected, station set */
   gint64          dial_changed_us;   /* when the dial last moved (real time)        */
@@ -824,6 +826,7 @@ static void start_transmission(FtxWindow *win, gint64 period_start_us)
     g_strlcpy(win->qso_call, win->his_call, sizeof win->qso_call);
     win->qso_on_us = period_start_us - (gint64)((win->ntx - 1) * period_s(win) * 1e6);
     win->qso_logged = FALSE;
+    win->rr73_owes_73 = FALSE;
     win->rpt_sent[0] = '\0';
   }
   /* m_rptSent (mainwindow.cpp ~8153): the report is what went out in
@@ -899,6 +902,7 @@ static void on_tx_state(gboolean transmitting, const char *info, gpointer user)
         toast(win, "73 sent — QSO complete, TX off");
       }
       if (is_73 && win->progress != CALLING && win->s->auto_log && !win->qso_logged && win->his_call[0]) log_qso(win, TRUE);
+      if (is_73) win->rr73_owes_73 = FALSE;
       g_strlcpy(win->last_sent, win->tx_msg_now, sizeof win->last_sent);
     }
   }
@@ -1202,7 +1206,12 @@ static void process_message(FtxWindow *win, const FtxDecodeRow *d, gboolean doub
   ftx_qso_panel_set_report(win->qso, n);
   gen_messages(win);
   apply_decoder_params(win);
-  if (contest_done) { contest_qso_done(win); return; }
+  if (contest_done) {
+    win->rr73_owes_73 = TRUE;
+    win->rr73_nutc = d->nutc;
+    contest_qso_done(win);
+    return;
+  }
   /* quick_call ("Double-click on call sets Tx enable"): the call goes out in our next period */
   if (double_clicked) {
     rearm(win);
@@ -1329,6 +1338,26 @@ static void on_decode(const FtxRxDecode *d, gpointer user)
         snprintf(t, sizeof t, "Uncertain decode (?) from %s not used — double-click the line to use it", w2[0] ? w2 : "the station");
         toast(win, t);
       }
+    }
+  }
+
+  /* Contest mode, after "No 73 after RR73" closed and logged the QSO: a
+   * station whose program waits for a 73 keeps sending RR73 — four of the
+   * forty-one that sent RR73 in the FT Challenge 2026 did, two to six times,
+   * until the operator sent a 73 by hand.  His first repeat gets one 73; TX
+   * switches off after it as after any 73, and a further repeat gets none. */
+  if (win->rr73_owes_73 && !win->tx_enabled && !low && for_us && mybase[0] && d->nutc != win->rr73_nutc &&
+      win->s->contest && win->s->contest_no73 && ftx_qso_panel_get_auto_seq(win->qso) &&
+      win->qso_logged && win->ntx == 5 && win->his_call[0] && strcmp(win->qso_call, win->his_call) == 0 &&
+      strcmp(w3, "RR73") == 0) {
+    char partner_base[16];
+    ftx_msg_base_call(win->his_call, partner_base, sizeof partner_base);
+    if (partner_base[0] && strstr(w2, partner_base) != NULL) {
+      char t[96];
+      win->rr73_owes_73 = FALSE;
+      enable_tx(win);
+      snprintf(t, sizeof t, "RR73 again from %s — sending 73", win->his_call);
+      toast(win, t);
     }
   }
 }

@@ -250,6 +250,8 @@ exchange is the grid and the report — the
   grid is the exchange.
 - **No 73 after RR73**: the other station's RR73 to your R-report completes
   the QSO — it is logged and TX switches off without a third acknowledgement.
+  If the station sends RR73 again — some programs wait for a 73 — one 73 goes
+  out.
 - **My report before RR73**: when the other station rogers before your report
   has gone out (`R-12` straight after your call, or `R KN10` from a station
   that sends its grid again instead of a report), FTX answers with your

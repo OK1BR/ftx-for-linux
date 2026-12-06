@@ -267,7 +267,7 @@ AdwDialog *ftx_preferences_new(FtxSettings *s, FtxPrefsChanged changed, gpointer
                           "contest frequencies (Frequencies page).");
   tag_entry(c, g, "CQ tag — up to four letters, empty = a plain CQ", s->contest_tag, sizeof s->contest_tag);
   sw(c, g, "No 73 after RR73", "his RR73 completes the QSO: it is logged and TX switches off without our 73 (FT Challenge rule 7.18: a third QSL is not necessary); "
-                               "after RRR the 73 still goes out", &s->contest_no73);
+                               "when he sends RR73 again, one 73 goes out; after RRR the 73 still goes out", &s->contest_no73);
   sw(c, g, "My report before RR73", "the other station rogers before my report has gone out — \"R-23\" straight after my call, or \"R KN10\" from a station that "
                                     "exchanges grids only: my R-report goes out first and his RR73 completes the QSO; RR73 follows as usual when he only "
                                     "repeats himself.  Off = RR73 at once, as WSJT-X answers", &s->contest_rpt_first);
