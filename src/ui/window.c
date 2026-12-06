@@ -1241,9 +1241,12 @@ static void on_decode(const FtxRxDecode *d, gpointer user)
   char mybase[16], w1[16], w2[16], w3[16], w4[16];
   ftx_msg_base_call(win->s->call, mybase, sizeof mybase);
   ftx_msg_tokens(d->msg, w1, w2, w3, w4);
+  /* jt9's "?": an a-priori decode of low quality.  It is shown like any
+   * other, but nothing is taken from it without the operator. */
+  const gboolean low = d->nap != 0 && d->qual < 0.17f;
   /* his locator, should a QSO with him begin or resume with a message that
-   * carries none; a "?" decode is not taken at its word */
-  if (!(d->nap != 0 && d->qual < 0.17f)) ftx_heard_note(win->heard, d->msg);
+   * carries none */
+  if (!low) ftx_heard_note(win->heard, d->msg);
 
   /* for_us: the first word is my call (the Rx-pane rule of readFromStdout) */
   char first[16] = "";
@@ -1295,15 +1298,14 @@ static void on_decode(const FtxRxDecode *d, gpointer user)
   if (win->udp && ftx_wsjtx_udp_running(win->udp)) {
     /* Decode (type 2): the period's UTC time, the jt9 mode letter, "?" decodes as low confidence */
     const guint32 ms = (guint32)(((d->nutc / 10000) * 3600 + ((d->nutc / 100) % 100) * 60 + d->nutc % 100) * 1000);
-    ftx_wsjtx_udp_decode(win->udp, TRUE, ms, d->snr, d->dt, (guint32)(d->freq + 0.5f), d->ft4 ? "+" : "~", d->msg,
-                         d->nap != 0 && d->qual < 0.17f, FALSE);
+    ftx_wsjtx_udp_decode(win->udp, TRUE, ms, d->snr, d->dt, (guint32)(d->freq + 0.5f), d->ft4 ? "+" : "~", d->msg, low, FALSE);
   }
   if (right) ftx_decode_list_add(win->rxl, &row);
 
   if (w2[0]) {
     char label[24];
     g_strlcpy(label, w2, sizeof label);     /* green already says CQ (Richard 2026-10-11) */
-    if (d->nap != 0 && d->qual < 0.17f) g_strlcat(label, "?", sizeof label);
+    if (low) g_strlcat(label, "?", sizeof label);
     ftx_waterfall_add_label(win->wf, d->nutc, d->freq, label,
                             for_us ? FTX_WF_LABEL_TO_ME : is_cq ? FTX_WF_LABEL_CQ : FTX_WF_LABEL_PLAIN);
   }
@@ -1311,12 +1313,23 @@ static void on_decode(const FtxRxDecode *d, gpointer user)
   psk_post(win, d);
 
   /* the auto-sequencer reacts when our partner calls us (auto_sequence in
-   * mainwindow.cpp: TX enabled and Auto sequence on) */
+   * mainwindow.cpp: TX enabled and Auto sequence on).  Not to a "?" decode,
+   * unlike WSJT-X, whose auto_sequence takes every decode: of the twelve
+   * addressed to OK1BR in five days on the air none was genuine, and one
+   * moved a QSO a step on and put a report into the log that was never sent
+   * (JA9LX, 2026-12-06).  A double-click on the line still uses it. */
   if (win->tx_enabled && ftx_qso_panel_get_auto_seq(win->qso) && for_us && mybase[0]) {
     char partner_base[16];
     ftx_msg_base_call(win->his_call, partner_base, sizeof partner_base);
     gboolean from_partner = partner_base[0] && strstr(w2, partner_base) != NULL;
-    if (from_partner || win->calling_cq) process_message(win, &row, FALSE, FALSE, FALSE);
+    if (from_partner || win->calling_cq) {
+      if (!low) process_message(win, &row, FALSE, FALSE, FALSE);
+      else {
+        char t[96];
+        snprintf(t, sizeof t, "Uncertain decode (?) from %s not used — double-click the line to use it", w2[0] ? w2 : "the station");
+        toast(win, t);
+      }
+    }
   }
 }
 
