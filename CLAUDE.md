@@ -1093,8 +1093,8 @@ work address (the Gmail connector's account) although the approval question
 named the private one — the connector's account must be checked, and named,
 before asking.  The answer decides what log-for-linux writes instead of
 "599".
-Corrected the same hour (Richard: "proto do pici s celymi mcp, tu mas pouzivat
-IMAP napojeni", then "jo" to the full preview): the same question went out
+Corrected the same hour (Richard: not the MCP connector, the IMAP/SMTP path
+is the one to use; then "jo" to the full preview): the same question went out
 again from his private address over SMTP with the GNOME Online
 Accounts token (the mail canon of the `work` project memory), asking the
 sponsor to disregard the first message and to reply there; found in that
@@ -1111,3 +1111,30 @@ fields (`mail-md -s osobni`, also `-s firemni`), then log-for-linux's "599";
 after the contest the list of corrections to his log against ALL.TXT, for his
 approval, and the log within the sponsor's five days; his impression of the
 fixes on the air, then #9 closed with a comment and his "ano".
+
+2026-12-06 (afternoon, the contest still running): **screenshot, demo clip, README.**
+Richard: "nejdřív by to chtělo udělat screenshot okna aplikace, abychom měli co
+pak dát na X a do repo", "možná natočit krátké video pak na X".  The window
+stays the tile it is on his desk (1256×1364: "nemůže zůstat takhle široké?");
+the status bar and the console's state line shorten their texts at that
+width — his words: a ticket later, not now.  The first cut was the bare
+client area ("proč si zase uřezal okraje oken??????"): `grim -g` and
+`gpu-screen-recorder -w region` with the geometry of `hyprctl clients -j`
+capture the inside of the window only, Hyprland draws its border outside it.
+The family's way (sdr-for-linux, 2026-11-01) is the whole window with a drawn
+2 px white border, rounding 10, transparent corners — `dev/tools/window_frame.py`
+does it for a still and makes the overlay for a video.  `docs/img/main-window.png`:
+the moment a contest QSO with 9A5HZ went to log-for-linux (14:27:13 UTC, FT8
+on 20 m).  The clip (38 s, the same QSO from the double-click to the log, the
+waiting 6× faster) is for the post on X only and is not in the repository.
+README rewritten as a user document after the family's pattern (Richard:
+"uprav readme podle vzoru ostatních linuxových projektů, vlastně pro jistotu
+projdi celý projekt ftx"): what it does, requirements, install, connecting,
+the window, contest mode, logging, PSK Reporter, preferences, CLI tools,
+files, environment variables, known limitations, reporting a bug, design,
+credits; the metainfo carries the screenshot; PORT-MAP names today's
+deviations and `app/heard`.  84 gates green, appstreamcli validates.
+Found on the way through the project and still open, each for its own
+decision: no CONTRIBUTING.md and no issue-template link to Discussions as the
+other three have, Discussions are off and the repository has no topics; this
+file is a public diary of 1100 lines where log-for-linux keeps 36.
