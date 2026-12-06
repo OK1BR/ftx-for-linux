@@ -1037,3 +1037,33 @@ from period 120630, config intact.  His config has no `report_first` key yet,
 so the default (on) applies.  Next problem, asked: "?" (low-confidence)
 decodes must not drive the sequencer or set the received report (the JA9LX
 +16 of that morning).
+**"?" decodes do not drive the sequencer (Richard: "dobre, muzes", 2026-12-06
+afternoon).**  He asked how WSJT-X does it (v3.0.2, read): the "?" is set for
+an a-priori decode with qual < 0.17 (`lib/decoder.f90`);
+`DecodedText::isLowConfidence` is used in one place only, pskPost (no spot);
+`auto_sequence` and the `m_rptRcvd` extraction take such a line like any
+other; "Reduce false decodes" (off by default) drops "? a" lines only at
+|DT| ≥ 2 s.  And he feared holes in the records, so his whole ALL.TXT was
+searched (five days on the air, 137 650 received lines): twelve "?" decodes
+addressed to OK1BR, none genuine — nine from calls that appear nowhere else
+(with locators like HQ38, "R IA33", "R211"), two from real stations with a
+foreign locator (IQ8DO QG10, otherwise 291× JN71; TC8ATA JB75, otherwise 121×
+KM69), and JA9LX's +16, the only one the sequencer acted on.  Seven more
+false a2 decodes addressed to him carry no "?" (calls found nowhere else);
+the sequencer never transmitted to those — open, not addressed here.
+Built: `on_decode` keeps one `low` flag (nap ≠ 0 and qual < 0.17); a low
+decode for us from the partner (or from anyone while calling CQ) is shown as
+before but not passed to `process_message`, and a toast says "Uncertain
+decode (?) from CALL not used — double-click the line to use it".  A
+double-click uses it, report included.  No setting.  Verified headless
+against the mock (CQ HA0DU at 1500 Hz from `ft8_mkwav`, then sim_ap3, which
+decodes as "K1JT HA0DU -15 ? a2" with DX HA0DU and progress REPLYING): the
+installed build f479a29 answered the "?" line with "HA0DU K1JT R-22"; the new
+build repeated "HA0DU K1JT FN20", showed the toast, and a double-click on the
+line set received −15 and Tx3 "HA0DU K1JT R-22" (seen in the screenshot ten
+seconds before the next decode); in that run the next period decoded the
+same message cleanly (a3, no "?") and the sequencer went on by itself.  84
+gates.  Not verified: on the air.
+Headless note: a test instance started from ~/.local/bin has the same command
+line as the live one — tell them apart by `BROADWAY_DISPLAY` in
+/proc/PID/environ before any kill.
