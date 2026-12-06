@@ -1104,3 +1104,10 @@ page read that day).  **Mail in this project as everywhere: never the Gmail
 MCP connector — read with `mail-md`, send by the SMTP canon, and look through
 the memories of all projects for an established procedure before reaching for
 a new tool.**
+**End of 2026-12-06 afternoon** (Richard: "prozatim diky"; he will remove the
+claude.ai connectors from the private session).  The live instance runs
+f00a730 with the day's three fixes.  Next: the sponsor's answer on the SNR
+fields (`mail-md -s osobni`, also `-s firemni`), then log-for-linux's "599";
+after the contest the list of corrections to his log against ALL.TXT, for his
+approval, and the log within the sponsor's five days; his impression of the
+fixes on the air, then #9 closed with a comment and his "ano".
