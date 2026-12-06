@@ -387,6 +387,15 @@ and the paths of the config file and `cty.dat` — most of what a diagnosis
 needs. For a wrong or missing decode, a recording of the period helps most:
 `ftx-record` writes one, and `ftx-decode` shows what the decoder makes of it.
 
+## Questions and conversation
+
+Setup and operating questions, ideas you'd like to talk through before they
+become a feature request, and your station or contest results go to
+[Discussions](https://github.com/OK1BR/ftx-for-linux/discussions) — **Q&A**,
+**Ideas** and **Show and tell**. Issues stay for concrete bugs and requests;
+pull requests are not accepted, and [CONTRIBUTING.md](CONTRIBUTING.md) says
+why.
+
 ## Design
 
 - **WSJT-X is the source of truth.** The decoders are not a new design and
