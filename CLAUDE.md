@@ -1006,3 +1006,27 @@ config intact (JO60TD, contest on).  TX is off after a start and the locator
 memory begins empty.  Next problem, asked: the sent report that never went
 out — in contest mode answer the partner's "R-nn" / "R GRID" with our
 R-report (Tx3) instead of RR73 when no report of ours has gone out yet.
+**My report before RR73 (Richard: "muzes", 2026-12-06 noon)** — contest mode
+only, `[contest] report_first` (default on; Preferences › Station › Contest ›
+"My report before RR73"): when the partner's message to us rogers ("R-nn", or
+"R GRID" from a grid-only station) and no report of ours has gone out to him
+in this QSO (`rpt_sent` empty, or the DX is another station),
+`process_message` selects Tx3 (our R-report, ROGER_REPORT) instead of Tx4;
+his RR73 then completes the QSO through the "No 73" rule, his RRR through our
+73.  Tried once: when he repeats himself with our Tx3 out, Tx4 follows (for
+"R GRID" too, where WSJT-X's branch would pick 73 — he needs a roger).  A
+deviation from WSJT-X; by its code (processMessage @ v3.0.2, the
+`word_3.startsWith('R')` branch) a WSJT-X partner answers our R-report with
+RR73, in the normal and in the grid-only modes; JTDX, MSHV and DigiRite were
+not checked.  Verified headless against the mock, five scenarios run by a
+script (`ft8_mkwav` WAVs, SIGHUP steps during our transmit periods, ALL.TXT
+and the fake logger as the record): R-15 → "HA0DU K1JT R-05" → his RR73 →
+logged sent −05 rcvd −15, two key-ups; "R KN07" → R-05 → RR73 → logged sent
+−05, received empty; R-15 repeated → R-05, then RR73 → logged after it, three
+key-ups; the switch off → RR73 at once; contest off → RR73 at once.  The
+Preferences row was seen (Tab walks the focus down the page: new
+`dev/tools/cdp_key.js`), and a click on the switch wrote
+`report_first=false` when the dialog closed; Space did not toggle it under
+Broadway.  Not verified: on the air.  Unchanged where no report goes out at
+all (normal mode, the switch off, Log QSO by hand): `log_qso` still logs the
+console value.  84 gates (the settings round trip in `test_bands`).
