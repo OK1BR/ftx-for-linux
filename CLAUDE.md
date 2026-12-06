@@ -949,3 +949,52 @@ portal keeps running.
 b7acd2f; he closed FTX himself at 22:54.  He tries contest mode at the
 contest (5–6 December); #9 is closed after that with a comment and his "ano".
 Open: #5, #6, #7 (his test on the air still owed), #8, #9.
+
+2026-12-06 (the contest, Sunday): **what the FT Challenge showed, and the
+locator memory.**  Richard, eight QSOs in: "provoz nejde vždy podle očekávaného
+postupu … některá spojení nemají známý lokátor nebo report … zjisti mi, co
+přesně se děje".  Found in ALL.TXT and log-for-linux's log.db (contest 11):
+(1) **OQ0Q logged without a locator** — called on his "CQ FTC OQ0Q JO20", he
+answered "OK1BR OQ0Q R-23" when Richard had already double-clicked OH4NDU; the
+double-click back on the R-23 line set the DX from a message without a grid,
+and `process_message` (as WSJT-X: dxGridEntry cleared for another call, lookup
+only in CALL3.TXT — hence its ZZ00 option) had dropped the JO20 decoded twelve
+times in the 17 minutes before.  (2) **SV2AOB logged without a received
+report** — he answers "OK1BR SV2AOB R KN10" (the grid-only exchange: seven
+stations, 39 such messages in the first 35 minutes), to which the SpecOp::NONE
+branch sends RR73, so no SNR travels either way.  (3) In both QSOs the **sent
+report in the log (+17, −17) was never transmitted** — `log_qso` falls back
+to the console value when no report went out.  (4) **JA9LX's received +16 is
+most likely a false a8 decode** ("?", of the period before our first
+transmission to him) that the sequencer took as his report; WSJT-X's filters
+would have let it through too (FDR step 2 drops "? a" only at |DT| ≥ 2 s).
+The sponsor, read 2026-12-06 (rules §4, §5, §7.17, FAQ, Cabrillo page): the
+exchange is the 4-character grid and the SNR, and the Cabrillo QSO line
+carries both SNRs; a missing grid is ZZ00 = one point, no multiplier; a grid
+"in a prior received message in your software, e.g., a prior QSO or a CQ
+message" may be used, edits from ALL.TXT are allowed after the contest,
+external databases are not.  Nowhere said: what the robot does with a missing
+SNR.  log-for-linux's Cabrillo writer (`rst_or_default`, read, not run) would
+put "599" for an empty report — to settle before the log goes in.
+**Built (Richard: "ano"): `src/app/heard.[ch]`** — DE call → the 4-character
+locator it last sent, from every decode that is not a "?" one (a CQ, a call,
+"R GRID"; the call as sent, so G4ABC/P is not G4ABC; kept for the session and
+across band and mode changes, nothing persisted); `process_message` takes it
+when the DX ends up without a grid.  About › Debug info has "Locators heard:
+N stations".  Gate `dev/tests/test_heard.c` (the OQ0Q sequence of that
+morning) → 84 local gates.  Verified headless against the mock with WAVs of
+the new dev tool `dev/tools/ft8_mkwav.c` (our encoder in noise as a 15 s
+scenario WAV: `build/dev/tests/ft8_mkwav out.wav <snr> <Hz> "<msg>" …`):
+"CQ HA0DU KN07" double-clicked, then "CQ EA2BFM IN83" double-clicked, the mock
+switched to "K1JT HA0DU R-15", a double-click on that line → the console says
+"HA0DU KN07 · 7210 km · 48° · Hungary", RR73 goes out and the fake logger gets
+QSO Logged with KN07 (received −15).  Not verified: on the air.
+Open from that day, to be taken one at a time with Richard: the reports —
+(3), and what to send and to log when the partner never sends an SNR; (4) "?"
+decodes and the sequencer; log-for-linux's "599"; the two log entries (OQ0Q's
+JO20 is in ALL.TXT, JA9LX's +16) are his to correct or to hand over.
+Headless notes: a Tx row arriving in the Rx frequency pane at the start of our
+period shifts its rows under the pointer — double-click decodes in the Band
+activity pane; `ADW_DISABLE_PORTAL=1` does not keep the portal off the private
+bus (the coredump at teardown stays).  The test instance is ended by PID —
+`gapplication action … quit` would reach the live one.
