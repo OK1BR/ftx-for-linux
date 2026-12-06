@@ -1067,3 +1067,20 @@ gates.  Not verified: on the air.
 Headless note: a test instance started from ~/.local/bin has the same command
 line as the live one — tell them apart by `BROADWAY_DISPLAY` in
 /proc/PID/environ before any kill.
+Installed and restarted with Richard's "muzes" (2026-12-06 12:46 UTC):
+~/.local holds f00a730 (sha256 = the build's); the live instance was quit
+95 s after its last transmission, with no QSO under way (LY2BAA had been
+logged), and started through Hyprland; it decodes from period 124700.
+**"My report before RR73" seen on the air** in the 40 minutes the previous
+build ran: 12:13 "OK1BR ON8BB R JO21" → our "ON8BB OK1BR R-07" → his RR73 in
+the next period, logged sent −07 / received empty / JO21 (id 890); 12:27 the
+same with PD1TV (R-15 → RR73, id 892).  One attempt did not complete: 12:16
+PD1TV's "R JO32" → our R-13 four times with nothing decoded from him in
+between, TX off by the repeat limit, no log entry; the QSO was made nine
+minutes later.  (WSJT-X would have sent RR73 once and logged it at 12:17.)
+All six QSOs logged by that build carry a locator.
+Open, each for its own turn: the seven false a2 decodes without "?"; the
+report `log_qso` writes when none was sent; the morning's entries in his log
+(OQ0Q's JO20, JA9LX's +16, the sent reports of SV2AOB, OQ0Q and RZ3Z) — to be
+listed against ALL.TXT after the contest and changed only with his consent;
+log-for-linux's "599".
