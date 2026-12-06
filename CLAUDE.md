@@ -1030,3 +1030,10 @@ Preferences row was seen (Tab walks the focus down the page: new
 Broadway.  Not verified: on the air.  Unchanged where no report goes out at
 all (normal mode, the switch off, Log QSO by hand): `log_qso` still logs the
 console value.  84 gates (the settings round trip in `test_bands`).
+Installed and restarted with Richard's "muzes" (2026-12-06 12:06 UTC):
+~/.local holds f479a29 (sha256 = the build's), the live instance was quit 67 s
+after its last transmission (a 73) and started through Hyprland; it decodes
+from period 120630, config intact.  His config has no `report_first` key yet,
+so the default (on) applies.  Next problem, asked: "?" (low-confidence)
+decodes must not drive the sequencer or set the received report (the JA9LX
++16 of that morning).
