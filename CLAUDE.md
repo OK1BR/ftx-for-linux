@@ -1171,3 +1171,9 @@ Verified headless against the mock (CQ, -15, then RR73 in every period):
 Tx1, R-05, QSO Logged once at the first RR73, one "HA0DU K1JT 73" two periods
 later, nothing after four more repeats.  84 gates green.  Not verified: on
 the air.
+Issue #9 closed 2026-12-06 with Richard's "můžeš"; the closing comment says
+what was seen on the air and what was not (the other bands and FT4, running
+on CQ, "always Tx1" with Skip Tx1 on, the one 73 for a repeated RR73 — the
+band had gone quiet when it went in).  The live instance runs 73e4e86.
+Open: #5, #6 (stopped TX sixteen times that day after four unanswered calls —
+ready to close with his word), #7, #8.
