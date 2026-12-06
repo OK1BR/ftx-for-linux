@@ -1134,7 +1134,12 @@ the window, contest mode, logging, PSK Reporter, preferences, CLI tools,
 files, environment variables, known limitations, reporting a bug, design,
 credits; the metainfo carries the screenshot; PORT-MAP names today's
 deviations and `app/heard`.  84 gates green, appstreamcli validates.
-Found on the way through the project and still open, each for its own
-decision: no CONTRIBUTING.md and no issue-template link to Discussions as the
-other three have, Discussions are off and the repository has no topics; this
-file is a public diary of 1100 lines where log-for-linux keeps 36.
+The same afternoon the repository was brought level with the other three
+(Richard: "a co další věci co jsou v ostatních repo jako tagy a tak? co
+contributing?"): CONTRIBUTING.md (issues and Discussions, no pull requests),
+the issue chooser's link to Discussions, a "Questions and conversation"
+section in the README, Discussions switched on, the topics amateur-radio,
+ham-radio, ft8, ft4, wsjt-x, digital-modes, gtk4, libadwaita, tci, and the
+family's issue labels (needs-live-check, at-the-radio, debt, deferred,
+severity: high / medium / low).  Not done: the social preview image the other
+three have — it is set by hand in the repository settings on the web.
