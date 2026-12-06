@@ -1084,3 +1084,12 @@ report `log_qso` writes when none was sent; the morning's entries in his log
 (OQ0Q's JO20, JA9LX's +16, the sent reports of SV2AOB, OQ0Q and RZ3Z) — to be
 listed against ALL.TXT after the contest and changed only with his consent;
 log-for-linux's "599".
+Asked the sponsor in writing (Richard: "muzes", 2026-12-06 13:42 UTC, to
+ftc-questions@rttycontesting.com): what the received-SNR and sent-SNR fields
+of the Cabrillo QSO line should hold when no SNR was exchanged (grid-only
+stations).  Rules, FAQ, the Cabrillo page and the ADIF converter page say
+nothing on it and no public logs are offered.  The mail went out from his
+work address (the Gmail connector's account) although the approval question
+named the private one — the connector's account must be checked, and named,
+before asking.  The answer decides what log-for-linux writes instead of
+"599".
