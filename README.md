@@ -22,7 +22,7 @@ sdr-for-linux (TCI server) ──RX audio──► ftx-for-linux ──► FT8 /
                                                └──► PSK Reporter    reception reports (optional, off by default)
 ```
 
-> **Status: 0.1.0 — on the air.** The decoders give WSJT-X's own decodes,
+> **Status: 0.2.0 — on the air.** The decoders give WSJT-X's own decodes,
 > line for line, on the reference recordings (see [Design](#design)). The
 > program has been in use at OK1BR since its first QSO on 2026-11-09
 > (14.080 FT4) on an ANAN G2E behind `sdr-for-linux`, and its contest mode
@@ -125,10 +125,7 @@ prebuilt packages for every release, and Arch has an AUR package:
 Both distro packages are install-tested in clean containers before they are
 attached to a release.
 
-The newest release is **0.1.0**. Newer than that release, and so far only in
-a build from source: the connection over `sdr-for-linux`'s Unix socket,
-PSK Reporter spotting, the limits on unanswered calls, the choice of the TX
-period, and contest mode.
+The newest release is **0.2.0**.
 
 ## Build from source
 
@@ -260,7 +257,8 @@ exchange is the grid and the report — the
 
 The last two are switches in Preferences › Station › Contest. The contest log
 itself — the exchange, points, multipliers and the Cabrillo file — is the
-logbook's job (`log-for-linux` has an FT Challenge preset).
+logbook's job (`log-for-linux` has an FT Challenge preset in its `main`,
+newer than its 0.4.0 release).
 
 In either mode FTX remembers the grid each station sent during the session
 and uses it when you answer a message that carries none.
@@ -277,7 +275,9 @@ every decode, and the finished QSO as *QSO Logged* plus *Logged ADIF*.
 - The logged frequency is the dial plus the Tx audio offset, the power is
   what the radio reports.
 - `log-for-linux` answers every decode with its verdict, which becomes the
-  *B4* and *new DXCC* marks — both per band **and** mode.
+  *B4* and *new DXCC* marks — both per band **and** mode. That needs a
+  `log-for-linux` newer than its 0.4.0 release (its `main` has it); 0.4.0
+  answers only for the station you are working.
 
 Nothing here is required: without a logger the program works the same and the
 marks stay empty. Another logger that listens to WSJT-X's UDP messages should

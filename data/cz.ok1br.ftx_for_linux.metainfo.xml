@@ -40,6 +40,27 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-08">
+      <description>
+        <p>
+          Contest mode for contests worked with the standard messages (the
+          FT Challenge is the model): a Normal / Contest switch in the
+          header, CQ with a tag, the contest's frequencies on the band
+          switcher, every QSO started with the grid, no 73 after RR73, and
+          my report before RR73 when the other station rogers first. PSK
+          Reporter spotting as WSJT-X does it, off by default. The TCI
+          connection goes over sdr-for-linux's Unix socket when it is there
+          and over TCP otherwise. A double-click on a decode enables TX, the
+          TX period (even / odd) is chosen on the console, and TX stops by
+          itself after a set number of unanswered CQs or calls to a station.
+          The grid each station sent is remembered for the session, a "new
+          DXCC" tag marks stations whose entity is not in the logbook on
+          this band and mode, and uncertain ("?") decodes no longer drive
+          the auto-sequencer. Fixed: now and then the period in which the
+          radio transmitted was decoded as if it had been received.
+        </p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-09">
       <description>
         <p>
