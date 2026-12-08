@@ -1177,3 +1177,33 @@ on CQ, "always Tx1" with Skip Tx1 on, the one 73 for a repeated RR73 — the
 band had gone quiet when it went in).  The live instance runs 73e4e86.
 Open: #5, #6 (stopped TX sixteen times that day after four unanswered calls —
 ready to close with his word), #7, #8.
+
+2026-12-08: **★ RELEASED: v0.2.0** (Richard: "takže jak jsme na tom v projektu? můžeme vydat novou
+verzi?", then "mrkni jak vydáváme verze v sdr, a připrav podle toho novou verzi i tady", and "muzes"
+for the release itself).  The checklist is sdr-for-linux's, walked in one session; the tag sits 52
+commits after 0.1.0, without #5 and #8 (both under README › Known limitations).  Release commit
+fb291eb: meson 0.2.0, the metainfo entry, README's status and "newest release" lines — and README
+and the notes now say that the worked-before and new-DXCC marks for every decode and the FT
+Challenge preset are in log-for-linux's `main`, not in its 0.4.0 release.  Before the tag: 84 local
+gates on 0.2.0; About shows 0.2.0 (headless: Broadway + headless Chrome, isolated XDG dirs);
+`makepkg -C -f` from a `git archive` of the tree; dry run 48074960853 green, and its AppImage
+started here headless with the icon and 0.2.0 in About.  Notes EN + CZ approved, then
+`gh release create v0.2.0 --target main --title "FTX for Linux 0.2.0"`; tag build 48078501522
+attached FTX_for_Linux-0.2.0-x86_64.AppImage, ftx-for-linux_0.2.0_amd64.deb and
+ftx-for-linux-0.2.0-1.x86_64.rpm; the public AppImage (sha256 equal to the release's digest)
+carries an ftx-decode that says 0.2.0.  PKGBUILD 0.2.0-1: the tag tarball downloaded twice (sha256
+81aa96be…9954 both times), a full makepkg from it, namcap with the family's implicit warnings plus
+"unused libgio" for ftx-rx (left alone).  ~/.local refreshed to 0.2.0 (the binary equals the build
+by sha256; FTX was not running).  The AUR push is a separate consent.  Not done with this build: a
+run against the radio — it differs from the build that worked the contest by the version number
+and texts only.
+Headless notes from that day: `GSK_RENDERER=cairo` makes gtk4-broadwayd abort (`append_node_ops`
+assertion) — leave the renderer alone; an AppImage killed in the lab leaves
+`/tmp/appimage_extracted_*` behind; with an isolated XDG_DATA_HOME a build-tree run has no icon in
+About (the AppImage has one).  The GUI has no `--version`: the version is read from About or from
+ftx-decode's usage line.
+Found in ALL.TXT while taking stock: "one 73 for a repeated RR73" did run on the air on 2026-12-06
+(ES2AJ: RR73 at 15:53:15, logged once, RR73 again at 15:54:15, our 73 at 15:54:30).  The FT
+Challenge log is due by 2359 UTC on 13 December (rule 6.1: seven days — the "five days" above is
+wrong); on 2026-12-08 the log (50 QSOs) was not among the logs received and the sponsor had not
+answered the question about the SNR fields.  Open: #5, #6 (ready to close with his word), #7, #8.
