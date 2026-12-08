@@ -1207,3 +1207,9 @@ Found in ALL.TXT while taking stock: "one 73 for a repeated RR73" did run on the
 Challenge log is due by 2359 UTC on 13 December (rule 6.1: seven days — the "five days" above is
 wrong); on 2026-12-08 the log (50 QSOs) was not among the logs received and the sponsor had not
 answered the question about the SNR fields.  Open: #5, #6 (ready to close with his word), #7, #8.
+**AUR 0.2.0-1 the same day** (Richard's "muzes"): AUR commit 6fff8ee `upgpkg: ftx-for-linux 0.2.0`,
+built from the tag tarball first; verified by `git ls-remote`, a fresh clone (its PKGBUILD equals
+`packaging/PKGBUILD`) and the package page ("Package Details: ftx-for-linux 0.2.0-1", not flagged).
+The push went out as a bare `git push ssh://…`, which the SSH-log hook does not record (it matches
+the word `ssh` followed by a space) — the entry was added to the log by hand; next time
+`GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=yes" git push …`, as sdr-for-linux's notes say.
